@@ -1,0 +1,279 @@
+﻿@model Performance_Management.ViewModels.EvidenceVMs.EvidenceIndexViewModel
+@inject IWebHostEnvironment _hostingEnvironment
+@{
+    ViewData["Title"] = "الوثائق";
+}
+
+@section Styles {
+    <style>
+        .card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 10px;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .file-icon {
+            font-size: 2.5rem;
+        }
+        .badge {
+            padding: 0.35em 0.65em;
+            font-weight: 500;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        .attachment-info {
+            border-left: 3px solid #5fda9d;
+            padding-left: 10px;
+            margin-bottom: 15px;
+        }
+    </style>
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-0">قائمة المرفقات</h4>
+            <p class="text-muted small mb-0">إدارة جميع الوثائق والمستندات المرفقة</p>
+        </div>
+        <button class="btn btn-outline-secondary" data-bs-toggle="collapse" href="#filterCollapse">
+            <i class="fas fa-filter"></i> تصفية النتائج
+        </button>
+    </div>
+
+    <div class="collapse mb-4 @(ViewContext.HttpContext.Request.Query.Any() ? "show" : "")" id="filterCollapse">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">الهدف الفرعي</label>
+                        <select name="SUBGOAL_ID" class="form-select form-select-sm">
+                            <option value="">الكل</option>
+                            @foreach (var subgoal in Model.SubGoals)
+                            {
+                                <option value="@subgoal.SubgoalId" selected="@(Model.SUBGOAL_ID == subgoal.SubgoalId)">
+                                    @subgoal.SubgoalTitle
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">مؤشر الأداء</label>
+                        <select name="KPI_ID" class="form-select form-select-sm">
+                            <option value="">الكل</option>
+                            @foreach (var kpi in Model.Kpis)
+                            {
+                                <option value="@kpi.KpiId" selected="@(Model.KPI_ID == kpi.KpiId)">
+                                    @kpi.KpiTitle
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">نوع التعثر</label>
+                        <select name="EVIDENCE_IS_FAILURE_RELATED" class="form-select form-select-sm">
+                            <option value="">الكل</option>
+                            <option value="true" selected="@(Model.EVIDENCE_IS_FAILURE_RELATED == true)">متعلق بتعثر</option>
+                            <option value="false" selected="@(Model.EVIDENCE_IS_FAILURE_RELATED == false)">غير متعلق بتعثر</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">من تاريخ</label>
+                        <input type="date" name="date_from" class="form-control form-control-sm" value="@Model.date_from">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">إلى تاريخ</label>
+                        <input type="date" name="date_to" class="form-control form-control-sm" value="@Model.date_to">
+                    </div>
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm px-4">
+                                <i class="fas fa-search me-1"></i> بحث
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-undo me-1"></i> إعادة تعيين
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Evidences.Any())
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">لا توجد مرفقات</h5>
+                <p class="text-muted small">لم يتم العثور على أي مرفقات مطابقة لمعايير البحث</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var evidence in Model.Evidences)
+            {
+                var ext = System.IO.Path.GetExtension(evidence.EvidenceAttachment)?.TrimStart('.');
+                var icons = new Dictionary<string, string>
+                {
+                    ["pdf"] = "file-pdf text-danger",
+                    ["doc"] = "file-word text-primary",
+                    ["docx"] = "file-word text-primary",
+                    ["jpg"] = "file-image text-success",
+                    ["jpeg"] = "file-image text-success",
+                    ["png"] = "file-image text-success",
+                    ["xls"] = "file-excel text-success",
+                    ["xlsx"] = "file-excel text-success",
+                    ["ppt"] = "file-powerpoint text-danger",
+                    ["pptx"] = "file-powerpoint text-danger",
+                    ["zip"] = "file-archive text-warning",
+                    ["rar"] = "file-archive text-warning"
+                };
+                
+                var iconClass = icons.ContainsKey(ext?.ToLower()) ? icons[ext.ToLower()] : "file-alt text-secondary";
+                var filePath = System.IO.Path.Combine("~/uploads", evidence.EvidenceAttachment);
+                var physicalPath = System.IO.Path.Combine(_hostingEnvironment.WebRootPath, "uploads", evidence.EvidenceAttachment);
+                var fileSize = System.IO.File.Exists(physicalPath) ? 
+                    Math.Round(new System.IO.FileInfo(physicalPath).Length / 1024.0, 1).ToString() + " KB" : 
+                    "غير متاح";
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body d-flex flex-column">
+                            <!-- File Header -->
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="bg-light rounded p-3 me-3">
+                                    <i style="font-size: 60px;" class="fas @iconClass"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex flex-column gap-2 small text-muted">
+                                        <span><i class="far fa-calendar-alt me-1"></i> @evidence.EvidenceUploadDate?.ToString("yyyy-MM-dd")</span>
+                                        <span><i class="fas fa-file me-1"></i> @ext?.ToUpper()</span>
+                                        <span><i class="fas fa-database me-1"></i> @fileSize</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Hierarchy Information -->
+                            <div class="attachment-info mb-3">
+                                <div class="mb-2 fff">
+                                    <p class="mb-0 small"> <strong class="info-label">هدف الوكالة:</strong>  @(evidence.Kpi?.Subgoal?.Deputygoal?.DeputygoalTitle ?? "غير محدد")</p>
+                                </div>
+                                <div class="mb-2 fff">
+                                    <p class="mb-0 small"><strong class="info-label">الهدف الفرعي:</strong> @(evidence.Kpi?.Subgoal?.SubgoalTitle ?? "غير محدد")</p>
+                                </div>
+                                <div class="mb-2 fff">
+                                    <p class="mb-0 small"> <strong class="info-label">مؤشر الأداء:</strong> @(evidence.Kpi?.KpiTitle ?? "غير محدد")</p>
+                                </div>
+                            </div>
+
+                            <!-- Comment -->
+                            @if(!string.IsNullOrEmpty(evidence.EvidenceComment))
+                            {
+                                <div class="alert alert-light bg-light border mb-4 p-2 small">
+                                    <i class="fas fa-comment-dots me-1 mb-4 text-muted"></i>
+                                    @(evidence.EvidenceComment.Length > 120 ? evidence.EvidenceComment.Substring(0, 120) + "..." : evidence.EvidenceComment)
+                                </div>
+                            }
+
+                            <!-- Status and Actions -->
+                            <div class="mt-auto">
+                                @if (evidence.EvidenceIsFailureRelated == true)
+                                {
+                                    <span class="badge bg-danger bg-opacity-10 text-danger mb-2">
+                                        <i class="fas fa-exclamation-triangle me-1"></i> تعثر - @evidence.EvidenceFailureType
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success bg-opacity-10 text-success mb-2">
+                                        <i class="fas fa-check-circle me-1"></i> غير متعثر
+                                    </span>
+                                }
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="@Url.Content(filePath)" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i> تحميل
+                                    </a>
+                                    <span class="small text-muted">
+                                        <i class="fas fa-user me-1"></i> @($"{evidence.User?.UserFirstName} {evidence.User?.UserLastName}")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="mt-4">
+            @{
+                var prevDisabled = !Model.Evidences.HasPreviousPage ? "disabled" : "";
+                var nextDisabled = !Model.Evidences.HasNextPage ? "disabled" : "";
+            }
+
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @prevDisabled">
+                        <a class="page-link" 
+                           href="@Url.Action("Index", new {
+                               pageNumber = Model.Evidences.PageIndex - 1,
+                               KPI_ID = Model.KPI_ID,
+                               SUBGOAL_ID = Model.SUBGOAL_ID,
+                               USER_ID = Model.USER_ID,
+                               EVIDENCE_IS_FAILURE_RELATED = Model.EVIDENCE_IS_FAILURE_RELATED,
+                               date_from = Model.date_from,
+                               date_to = Model.date_to
+                           })">
+                            السابق
+                        </a>
+                    </li>
+                    
+                    @for (int i = 1; i <= Model.Evidences.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.Evidences.PageIndex ? "active" : "")">
+                            <a class="page-link" 
+                               href="@Url.Action("Index", new {
+                                   pageNumber = i,
+                                   KPI_ID = Model.KPI_ID,
+                                   SUBGOAL_ID = Model.SUBGOAL_ID,
+                                   USER_ID = Model.USER_ID,
+                                   EVIDENCE_IS_FAILURE_RELATED = Model.EVIDENCE_IS_FAILURE_RELATED,
+                                   date_from = Model.date_from,
+                                   date_to = Model.date_to
+                               })">
+                                @i
+                            </a>
+                        </li>
+                    }
+                    
+                    <li class="page-item @nextDisabled">
+                        <a class="page-link" 
+                           href="@Url.Action("Index", new {
+                               pageNumber = Model.Evidences.PageIndex + 1,
+                               KPI_ID = Model.KPI_ID,
+                               SUBGOAL_ID = Model.SUBGOAL_ID,
+                               USER_ID = Model.USER_ID,
+                               EVIDENCE_IS_FAILURE_RELATED = Model.EVIDENCE_IS_FAILURE_RELATED,
+                               date_from = Model.date_from,
+                               date_to = Model.date_to
+                           })">
+                            التالي
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Initialize any client-side functionality if needed
+    </script>
+}

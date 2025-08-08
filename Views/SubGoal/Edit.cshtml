@@ -1,0 +1,28 @@
+﻿@model Performance_Management.ViewModels.SubGoalVMs.SubGoalCreateEditViewModel
+
+@{
+    ViewData["Title"] = "تعديل هدف فرعي";
+}
+
+<div class="card-chart"></div>
+<div class="container">
+    <div class="card p-4">
+        <div class="card-header d-flex justify-content-between">
+            <h3>تعديل الهدف الفرعي</h3>
+            <a asp-action="Index" class="btn btn-border">رجوع <i class="fa fa-arrow-left text-danger"></i></a>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="SubgoalId" />
+                <partial name="_Form" model="Model" />
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

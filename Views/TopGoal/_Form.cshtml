@@ -1,0 +1,40 @@
+﻿@model Performance_Management.ViewModels.TopGoalVMs.TopGoalCreateEditViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="TopgoalTitle" class="form-label">عنوان الهدف <span class="text-danger">*</span></label>
+        <input asp-for="TopgoalTitle" class="form-control @(ViewData.ModelState["TopgoalTitle"]?.Errors.Any() == true ? "is-invalid" : "")" />
+        <span asp-validation-for="TopgoalTitle" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="TopgoalNumber" class="form-label">رقم الهدف <span class="text-danger">*</span></label>
+        <input asp-for="TopgoalNumber" class="form-control @(ViewData.ModelState["TopgoalNumber"]?.Errors.Any() == true ? "is-invalid" : "")" />
+        <span asp-validation-for="TopgoalNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="TopgoalDueDate" class="form-label">تاريخ الاستحقاق <span class="text-danger">*</span></label>
+        <input asp-for="TopgoalDueDate" type="date"
+               class="form-control @(ViewData.ModelState["TopgoalDueDate"]?.Errors.Any() == true ? "is-invalid" : "")" />
+        <span asp-validation-for="TopgoalDueDate" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="GdId" class="form-label">الإدارة العامة <span class="text-danger">*</span></label>
+        <select asp-for="GdId" class="form-select @(ViewData.ModelState["GdId"]?.Errors.Any() == true ? "is-invalid" : "")">
+            <option value="">-- اختر الإدارة العامة --</option>
+            @foreach (var gd in ViewBag.GeneralDirectorates)
+            {
+                <option value="@gd.GdId">@gd.GdName</option>
+            }
+        </select>
+        <span asp-validation-for="GdId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 p-3 text-center">
+        <button type="submit" class="btn btn-outline-success w-25">
+            <i class="fa fa-save"></i> حفظ البيانات
+        </button>
+    </div>
+</div>

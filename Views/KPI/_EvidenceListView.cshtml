@@ -1,0 +1,54 @@
+﻿@model IEnumerable<Performance_Management.Models.Evidence>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">لا توجد مرفقات حالياً.</p>
+}
+else
+{
+    <!-- عنوان KPI والمعلومات -->
+    <div class="mb-3 text-center">
+        <h5 class="fw-bold">المؤشر: @ViewBag.KpiTitle</h5>
+        <p class="text-muted mb-1">الهدف الفرعي: @ViewBag.SubGoalTitle</p>
+        <span class="badge bg-secondary">عدد المرفقات: @Model.Count()</span>
+    </div>
+
+    <div class="table-responsive mt-3">
+        <table class="table table-bordered table-sm text-center align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>تحميل الملف</th>
+                    <th>تعليق</th>
+                    <th>مرتبط بتعثر؟</th>
+                    <th>نوع التعثر</th>
+                    <th>تاريخ الرفع</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var evidence in Model)
+                {
+                    <tr>
+                        <td>
+                            <a href="@Url.Content($"~/{evidence.EvidenceAttachment}")" download class="btn btn-sm btn-outline-success">
+                                <i class="fa fa-download"></i> تحميل
+                            </a>
+                        </td>
+                        <td>@(evidence.EvidenceComment ?? "—")</td>
+                        <td>@(evidence.EvidenceIsFailureRelated.GetValueOrDefault() ? "نعم" : "لا")</td>
+                        <td>@(evidence.EvidenceFailureType ?? "—")</td>
+                        <td>@evidence.EvidenceUploadDate?.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <form asp-controller="Evidence" asp-action="Delete" asp-route-id="@evidence.EvidenceId" method="POST" onsubmit="return confirm('هل أنت متأكد من الحذف؟')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,32 @@
+﻿@model Performance_Management.ViewModels.DeputyGoalVMs.DeputyGoalViewModel
+@{
+    ViewData["Title"] = "هدف نائب جديد";
+}
+
+@if (ViewData["ModelStateErrors"] != null)
+{
+    <div class="alert alert-danger">
+        <h5>Validation Errors:</h5>
+        <ul>
+            @foreach (var error in ViewData["ModelStateErrors"] as List<string>)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="card-chart"></div>
+<div class="container">
+    <div class="card p-4">
+        <div class="card-header d-flex justify-content-between">
+            <h3>إضافة هدف وكالة جديد</h3>
+            <a asp-action="Index" class="btn btn-border">رجوع <i class="fa fa-arrow-left text-danger"></i></a>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create">
+                <partial name="_Form" model="Model" />
+            </form>
+        </div>
+    </div>
+</div>

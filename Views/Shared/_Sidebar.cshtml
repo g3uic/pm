@@ -1,0 +1,131 @@
+﻿@using System.Security.Claims
+@{
+    var userFullName = $"{User.FindFirstValue(ClaimTypes.GivenName)} {User.FindFirstValue(ClaimTypes.Surname)}";
+    var userRole = User.FindFirstValue(ClaimTypes.Role);
+}
+
+<div class="text-center mb-4">
+    <i style="color: #b895ff !important;" class="fas fa-user-circle fa-4x text-secondary"></i>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <p class="mt-2 mb-0">مرحبا : @userFullName</p>
+        <span class="mt-2 text-muted">@userRole</span>
+    }
+</div>
+<ul class="nav flex-column">
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Home" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")"
+           asp-controller="Home" asp-action="Home">
+            <i class="fas fa-home"></i> الصفحة الرئيسية
+        </a>
+    </li>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Profile" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Login" ? "active" : "")"
+               asp-controller="Login" asp-action="Profile">
+                <i class="fas fa-user-cog"></i> اعدادت حسابي
+            </a>
+        </li>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "User" ? "active" : "")"
+                   asp-controller="User" asp-action="Index">
+                    <i class="fas fa-users"></i> إدارة المستخدمين
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Role" ? "active" : "")"
+                   asp-controller="Role" asp-action="Index">
+                    <i class="fas fa-user-shield"></i> الأدوار والصلاحيات
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Department" ? "active" : "")"
+                   asp-controller="Department" asp-action="Index">
+                    <i class="fas fa-building"></i> إداره الأقسام
+                </a>
+            </li>
+        }
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Goal" ? "active" : "") collapsed"
+               data-bs-toggle="collapse" href="#goalsMenu" role="button"
+               aria-expanded="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Goal  " ? "true" : "false")"
+               aria-controls="goalsMenu">
+                <i class="fas fa-bullseye"></i> إدارة الأهداف
+                <i style="margin-right: 12px;" class="fas fa-chevron-down float-end"></i>
+            </a>
+            <div class="collapse @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Goal" ? "show" : "")" id="goalsMenu">
+                <ul class="nav flex-column ms-3">
+                    <li class="nav-item">
+                        <a class="nav-link linkFont14 @(ViewContext.RouteData.Values["Controller"]?.ToString() == "TopGoal" ? "active" : "")"
+                           asp-controller="TopGoal" asp-action="Index">
+                            <strong style="margin-left: 5px;">–</strong>الاهداف الاستراتيجية للادارة العامة
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link linkFont14 @(ViewContext.RouteData.Values["Controller"]?.ToString() == "DeputyGoal" ? "active" : "")"
+                           asp-controller="DeputyGoal" asp-action="Index">
+                            <strong style="margin-left: 5px;">–</strong>الاهداف الاستراتيجية للوكالة
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link linkFont14 @(ViewContext.RouteData.Values["Controller"]?.ToString() == "SubGoal" ? "active" : "")"
+                           asp-controller="SubGoal" asp-action="Index">
+                            <strong style="margin-left: 5px;">–</strong>الأهداف الفرعية
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Tree" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Goal" ? "active" : "")"
+               asp-controller="Goal" asp-action="Tree">
+                <i class="fas fa-sitemap"></i> خريطة الأهداف
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Evidence" ? "active" : "")"
+               asp-controller="Evidence" asp-action="Index">
+                <i class="fas fa-file-alt"></i> الوثائق
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "KPI" ? "active" : "")"
+               asp-controller="KPI" asp-action="Index">
+                <i class="fas fa-chart-line"></i> مؤشرات الأداء
+            </a>
+        </li>
+
+        <hr>
+
+        <li class="nav-item">
+            <a class="nav-link" href="#">
+                <i class="fas fa-cogs"></i> الإعدادات
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-danger" href="#" data-bs-toggle="modal" data-bs-target="#confirmationLogoutModal">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </a>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Login" asp-action="Index">
+                <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+            </a>
+        </li>
+    }
+</ul>

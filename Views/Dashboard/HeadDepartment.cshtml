@@ -1,0 +1,239 @@
+﻿@model Performance_Management.ViewModels.DashboardVMs.HeadDepartmentViewModel
+@{
+    ViewData["Title"] = "Head Department Dashboard";
+}
+
+<div class="card-chart">@Model.Department.DeptName</div>
+<div class="container my-4">
+    <div class="card border-0 p-3">
+        <h5 class="mb-0">الأهداف الفرعية للقسم</h5>
+
+        <div class="card-body d-flex flex-wrap">
+            <div class="col-md-2 text-start pe-4">
+                <p><span class="badge rounded-pill" style="background: linear-gradient(to bottom, #28a745, #1e7e34); width: 20px; height: 20px; display: inline-block;"></span> أداء مرتفع</p>
+                <p><span class="badge rounded-pill" style="background: linear-gradient(to bottom, #ffc107, #e0a800); width: 20px; height: 20px; display: inline-block;"></span> أداء متوسط</p>
+                <p><span class="badge rounded-pill" style="background: linear-gradient(to bottom, #dc3545, #bd2130); width: 20px; height: 20px; display: inline-block;"></span> أداء منخفض</p>
+                <button class="btn btn-outline-secondary btn-sm">عرض التفاصيل</button>
+            </div>
+            <div class="col-md-10">
+                <div id="subgoalChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-0 p-3">
+                <h5 class="mb-0">مؤشرات الأداء</h5>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="subcategorySelect" class="form-label">الأهداف الفرعية </label>
+                        <select class="form-select" id="subcategorySelect" onchange="location = this.value;">
+                            @foreach (var subgoal in Model.SubGoals)
+                            {
+                                <option value="@Url.Action("HeadDepartment", new { subgoal = subgoal.SubgoalId, deptId = Model.Department.DeptId })"
+                                        selected="@(Model.SelectedSubGoal?.SubgoalId == subgoal.SubgoalId ? "selected" : null)">
+                                    @subgoal.SubgoalTitle
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 p-3">
+                <h5 class="mb-0">الهدف الفرعي #@Model.SelectedSubGoal?.SubgoalId</h5>
+                <div class="card-body text-center d-flex flex-column justify-content-center align-items-center">
+                    <p class="mb-2">@Model.SelectedSubGoal?.SubgoalTitle</p>
+                    <div id="mainDonutChart" style="width: 100%; max-width: 200px; height: 200px;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8 d-flex flex-column justify-content-between">
+            <div class="row">
+                @foreach (var kpi in Model.Kpis)
+                {
+                    var progress = kpi.KpiTargetValue > 0
+                    ? (int)Math.Round((decimal)(kpi.KpiActualValue / kpi.KpiTargetValue) * 100)
+                    : 0;
+
+                    var colorClass = progress >= 75 ? "green-gradient" : (progress >= 50 ? "yellow-gradient" : "red-gradient");
+                    var barColor = progress >= 75 ? "#198754" : (progress >= 50 ? "#ffc107" : "#dc3545");
+
+                    <div class="col-md-6">
+                        <div class="card mb-3 indicator-card">
+                            <div class="card-body">
+                                <h6 class="card-title">مؤشر الأداء #@(Model.Kpis.IndexOf(kpi) + 1)</h6>
+                                <p class="card-text mb-2">@kpi.KpiTitle</p>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar" role="progressbar"
+                                         style="width: @progress%; background-color: @barColor;"
+                                         aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100">
+                                    </div>
+                                </div>
+                                <p class="progress-percentage text-end mt-1">@progress%</p>
+                                <div class="d-flex justify-content-around text-center mt-3 @colorClass">
+                                    <div>
+                                        <small class="f222">العدد المنجز</small>
+                                        <div class="input-group mt-4 input-group-sm inde2">
+                                            <form method="POST" action="@Url.Action("Decrement", "Kpis", new { id = kpi.KpiId })">
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn border-0 btn-outline-secondary" type="submit">-</button>
+                                            </form>
+
+                                            <input type="number" readonly value="@kpi.KpiActualValue"
+                                                   class="form-control text-center form-control-sm inputww" />
+
+                                            <form method="POST" action="@Url.Action("Increment", "Kpis", new { id = kpi.KpiId })">
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn border-0 btn-outline-secondary" type="submit">+</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <div class="vr mx-2"></div>
+                                    <div>
+                                        <small class="f222">العدد المستهدف</small>
+                                        <p class="fw-bold fs-5">@kpi.KpiTargetValue</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        const colors = @Html.Raw(Json.Serialize(Model.SubGoalPercentages
+                .Select(p => new {
+                    Color1 = p.Percentage >= 75 ? "#28a745" : (p.Percentage >= 50 ? "#ffc107" : "#dc3545"),
+                    Color2 = p.Percentage >= 75 ? "#1e7e34" : (p.Percentage >= 50 ? "#e0a800" : "#bd2130")
+                })));
+
+    const seriesData = @Html.Raw(Json.Serialize(Model.SubGoalPercentages.Select(p => p.Percentage)));
+    const categories = @Html.Raw(Json.Serialize(Model.SubGoalPercentages.Select(p => p.Title)));
+
+        const gradientBars = seriesData.map((value, index) => ({
+            x: categories[index],
+            y: value,
+            fillColor: {
+                type: 'gradient',
+                gradient: {
+                    shade: 'light',
+                    type: 'vertical',
+                    shadeIntensity: 0.4,
+                    gradientToColors: [colors[index][1]],
+                    inverseColors: false,
+                    opacityFrom: 1,
+                    opacityTo: 1,
+                    stops: [0, 100]
+                },
+                color: colors[index][0]
+            }
+        }));
+
+        const chart = new ApexCharts(document.querySelector("#subgoalChart"), {
+            chart: {
+                type: 'bar',
+                height: 400,
+                toolbar: { show: true }
+            },
+            series: [{
+                name: "نسبة الإنجاز",
+                data: seriesData
+            }],
+            plotOptions: {
+                bar: {
+                    distributed: true,
+                    columnWidth: '50%',
+                    borderRadius: 6
+                }
+            },
+            colors: colors.map(c => c[0]),
+            xaxis: {
+                categories: categories,
+                labels: {
+                    style: { fontFamily: 'Arial', fontSize: '13px' }
+                }
+            },
+            dataLabels: {
+                enabled: true,
+                formatter: val => val + '%'
+            },
+            yaxis: {
+                max: 100,
+                labels: {
+                    formatter: val => val + '%'
+                }
+            },
+            tooltip: {
+                y: {
+                    formatter: val => val + '%'
+                }
+            },
+            legend: {
+                show: false
+            }
+        });
+
+        chart.render();
+
+        const mainDonutChartOptions = {
+            chart: {
+                type: 'donut',
+                height: 300,
+            },
+            series: [@Model.Percentage, @(100 - Model.Percentage)],
+            labels: ['نسبة الإنجاز', 'المتبقي'],
+            colors: ['#dc3545', '#e9ecef'],
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '80%',
+                        labels: {
+                            show: true,
+                            name: {
+                                show: false
+                            },
+                            value: {
+                                show: true,
+                                fontSize: '40px',
+                                fontFamily: 'Arial, sans-serif',
+                                fontWeight: 'bold',
+                                color: '#333',
+                                formatter: function (val) {
+                                    return val + '%'
+                                }
+                            },
+                            total: {
+                                show: true,
+                                label: '',
+                                formatter: function (w) {
+                                    return '@Model.Percentage%';
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            dataLabels: {
+                enabled: false
+            },
+            legend: {
+                show: false
+            },
+            tooltip: {
+                enabled: false
+            }
+        };
+
+        const mainDonutChart = new ApexCharts(document.querySelector("#mainDonutChart"), mainDonutChartOptions);
+        mainDonutChart.render();
+    </script>
+}

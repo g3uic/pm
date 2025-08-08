@@ -1,0 +1,60 @@
+﻿@model Performance_Management.ViewModels.DepartmentVMs.DepartmentEditViewModel
+@{
+    ViewData["Title"] = "تعديل إدارة";
+}
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Custom CSS for RTL SweetAlert -->
+<style>
+    .swal-rtl {
+        direction: rtl !important;
+        text-align: right !important;
+    }
+
+    .swal-title-rtl {
+        text-align: center !important;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+    }
+
+    .swal-content-rtl {
+        text-align: center !important;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+    }
+
+    .swal2-popup {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+    }
+</style>
+
+<div class="card-chart"></div>
+<div class="container">
+    <div class="card p-4">
+        <div class="card-header p-3">
+            <div class="d-flex justify-content-between">
+                <h3 class="mb-4">تعديل بيانات القسم</h3>
+                <a asp-action="Index" class="btn btn-border mb-3">
+                    عودة للخلف <i class="fa fa-arrow-left ml-2 text-danger"></i>
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (TempData["NoHeadUsersAvailable"] != null)
+            {
+                <div class="alert alert-warning">
+                    <i class="fa fa-exclamation-triangle"></i> @TempData["NoHeadUsersAvailable"]
+                </div>
+            }
+
+            <form asp-action="Edit" method="POST">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="DEPT_ID" />
+                @{
+                    var formModel = Performance_Management.ViewModels.DepartmentVMs.DepartmentFormViewModel.FromEditViewModel(Model);
+                }
+                <partial name="_Form" model="formModel" />
+            </form>
+        </div>
+    </div>
+</div>
+

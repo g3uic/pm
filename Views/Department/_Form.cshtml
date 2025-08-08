@@ -1,0 +1,57 @@
+﻿@model Performance_Management.ViewModels.DepartmentVMs.DepartmentFormViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label>اسم القسم</label>
+        <input type="text" asp-for="DEPT_NAME" class="form-control" />
+        <span asp-validation-for="DEPT_NAME" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label>رئيس القسم</label>
+        <select asp-for="USER_ID" class="form-control">
+            <option value="">-- اختر رئيس القسم --</option>
+            @if (Model.AvailableUsers != null)
+            {
+                @foreach (var user in Model.AvailableUsers)
+                {
+                    <option value="@user.UserId" selected="@(user.UserId == Model.USER_ID)">
+                        @user.UserFirstName @user.UserLastName
+                    </option>
+                }
+            }
+        </select>
+        <span asp-validation-for="USER_ID" class="text-danger small"></span>
+        <small class="text-info">
+            <i class="fa fa-info-circle"></i> يمكن تعيين رئيس القسم لأكثر من قسم
+        </small>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label>مكتب النائب</label>
+        <select asp-for="DEPTOFF_ID" class="form-control">
+            <option value="">-- اختر مكتب النائب --</option>
+            @if (Model.Offices != null)
+            {
+                @foreach (var office in Model.Offices)
+                {
+                    <option value="@office.DeptoffId" selected="@(office.DeptoffId == Model.DEPTOFF_ID)">
+                        @office.DeptoffName
+                    </option>
+                }
+            }
+        </select>
+        <span asp-validation-for="DEPTOFF_ID" class="text-danger small"></span>
+    </div>
+
+    <!-- Display validation summary for general errors -->
+    <div class="col-12 mb-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    </div>
+
+    <div class="col-12 p-3 text-center">
+        <button type="submit" class="btn btn-outline-success w-25">
+            حفظ البيانات
+        </button>
+    </div>
+</div>

@@ -1,0 +1,133 @@
+﻿@* _Pagination.cshtml *@
+@model Performance_Management.Helpers.PaginatedList<Performance_Management.Models.SubGoal>
+
+<style>
+    /* Pagination styling */
+    .pagination {
+        direction: ltr; /* Numbers remain LTR in RTL layout */
+    }
+
+    .page-item.active .page-link {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    .page-link {
+        color: #28a745;
+    }
+
+        .page-link:hover {
+            color: #218838;
+        }
+
+    .pagination-info {
+        font-size: 0.9rem;
+    }
+</style>
+
+@if (Model.TotalPages > 1)
+{
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        @* Results Information - Right aligned for Arabic *@
+        <div class="pagination-info text-muted">
+            عرض
+            <span class="fw-bold">@((Model.PageIndex - 1) * Model.PageSize + 1)</span>
+            إلى
+            <span class="fw-bold">@(Math.Min(Model.PageIndex * Model.PageSize, Model.TotalItems))</span>
+            من أصل
+            <span class="fw-bold">@Model.TotalItems</span>
+        </div>
+
+        @* Pagination Controls - Left aligned for Arabic *@
+        <ul class="pagination mb-0">
+            @* Previous Page Link *@
+            <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                @if (Model.HasPreviousPage)
+                {
+                    <a class="page-link"
+                       asp-all-route-data="@Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString())"
+                       asp-route-page="@(Model.PageIndex - 1)"
+                       aria-label="السابق">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                }
+                else
+                {
+                    <span class="page-link" aria-hidden="true">&laquo;</span>
+                }
+            </li>
+
+            @* Page Numbers *@
+            @{
+                var startPage = Math.Max(1, Model.PageIndex - 2);
+                var endPage = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+
+                @* Show first page and ellipsis if needed *@
+                if (startPage > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link"
+                           asp-all-route-data="@Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString())"
+                           asp-route-page="1">1</a>
+                    </li>
+                    if (startPage > 2)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                }
+
+                @* Middle pages *@
+                for (var i = startPage; i <= endPage; i++)
+                {
+                    <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                        @if (i == Model.PageIndex)
+                        {
+                            <span class="page-link">@i</span>
+                        }
+                        else
+                        {
+                            <a class="page-link"
+                               asp-all-route-data="@Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString())"
+                               asp-route-page="@i">@i</a>
+                        }
+                    </li>
+                }
+
+                @* Show last page and ellipsis if needed *@
+                if (endPage < Model.TotalPages)
+                {
+                    if (endPage < Model.TotalPages - 1)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                    <li class="page-item">
+                        <a class="page-link"
+                           asp-all-route-data="@Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString())"
+                           asp-route-page="@Model.TotalPages">@Model.TotalPages</a>
+                    </li>
+                }
+            }
+
+            @* Next Page Link *@
+            <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                @if (Model.HasNextPage)
+                {
+                    <a class="page-link"
+                       asp-all-route-data="@Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString())"
+                       asp-route-page="@(Model.PageIndex + 1)"
+                       aria-label="التالي">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                }
+                else
+                {
+                    <span class="page-link" aria-hidden="true">&raquo;</span>
+                }
+            </li>
+        </ul>
+    </div>
+}

@@ -1,0 +1,54 @@
+﻿<div class="modal fade" id="evidenceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="evidenceModalLabel">المرفقات</h5>
+                <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-controller="Evidence" asp-action="Store" method="POST" enctype="multipart/form-data"
+                  class="modal-content rounded-4 overflow-hidden p-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="KpiId" id="modal_kpi_id">
+
+                <div class="mb-4">
+                    <label class="form-label custom-file-label">إرفاق ملف</label>
+                    <div class="custom-file-input-wrapper">
+                        <input type="text" class="form-control custom-file-text" readonly placeholder="">
+                        <input type="file" class="custom-file-input" name="EvidenceAttachment" required>
+                        <button type="button" class="custom-file-button">
+                            <i class="fa fa-file-upload"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4 d-flex justify-content-around text-right">
+                    <label class="form-label">هل الملف المرفق متعلق بتعثر؟</label>
+                    <div class="d-flex gap-3">
+                        <div><input type="radio" name="EvidenceIsFailureRelated" value="true" id="failure_yes"> نعم</div>
+                        <div><input type="radio" name="EvidenceIsFailureRelated" value="false" id="failure_no" checked> لا</div>
+                    </div>
+                </div>
+
+                <div class="mb-4" id="failureTypeContainer" style="display: none;">
+                    <label class="form-label">نوع التعثر</label>
+                    <select name="EvidenceFailureType" class="form-select">
+                        <option value="">اختر نوع التعثر</option>
+                        <option value="إداري">إداري</option>
+                        <option value="مالي">مالي</option>
+                        <option value="تقني">تقني</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">إضافة تعليق</label>
+                    <textarea name="EvidenceComment" class="form-control"></textarea>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-success">إرفاق</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

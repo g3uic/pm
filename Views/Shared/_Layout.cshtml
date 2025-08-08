@@ -1,0 +1,179 @@
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/datatables/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+@*     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+ *@    
+     <link rel="stylesheet" href="~/lib/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notiflix@3.2.6/dist/notiflix-3.2.6.min.css" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <partial name="_TopSidebar" />
+
+    <div class="container-fluid">
+        <div class="d-flex">
+            @if (User.Identity.IsAuthenticated)
+            {
+                <div class="sidebar d-none d-lg-block">
+                    <partial name="_Sidebar" />
+                </div>
+            }
+
+            <main class="flex-grow-1 p-4">
+                @* <partial name="_NotificationPartial" /> *@
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasSidebar" aria-labelledby="offcanvasSidebarLabel">
+            <partial name="_MobileSidebar" />
+        </div>
+    }
+
+    <partial name="_DeleteModal" />
+    <partial name="_LogoutModal" />
+
+
+   
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/datatables/js/jquery.dataTables.min.js"></script>
+    <script src="~/lib/datatables/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/notiflix@3.2.6/dist/notiflix-aio-3.2.6.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+
+    <script>
+
+        $(document).ready(function () {
+            $('table.datatable').DataTable({
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/ar.json"
+                },
+                info: false,
+                lengthChange: false,
+                dom: '<"row mb-3"<"col text-end"f>>t<"row mt-3"<"col-md-6"p>>',
+                columnDefs: [
+                    { orderable: false, targets: -1 }
+                ]
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let deleteForm = null;
+
+            document.querySelectorAll('.btn-delete').forEach(function (button) {
+                button.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    deleteForm = button.closest('form');
+                    document.getElementById('deleteModalTitle').textContent = 'هل أنت متأكد أنك تريد حذف هذا العنصر؟';
+                    document.getElementById('deleteModalDescription').innerHTML = 'قد يؤدي هذا الحذف إلى فقدان البيانات المرتبطة بالعنصر.<br>تأكد من أنك تريد الاستمرار.';
+                    const modal = new bootstrap.Modal(document.getElementById('confirmationDeleteModal'));
+                    modal.show();
+                });
+            });
+
+            document.getElementById('confirmDeleteButton').addEventListener('click', function () {
+                if (deleteForm) deleteForm.submit();
+            });
+        });
+
+        // Wait for all scripts to load before initializing
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configure Toastr globally
+            if (typeof toastr !== 'undefined') {
+                toastr.options = {
+                    "closeButton": true,
+                    "debug": false,
+                    "newestOnTop": false,
+                    "progressBar": true,
+                    "positionClass": "toast-top-right",
+                    "preventDuplicates": false,
+                    "onclick": null,
+                    "showDuration": "300",
+                    "hideDuration": "1000",
+                    "timeOut": "5000",
+                    "extendedTimeOut": "1000",
+                    "showEasing": "swing",
+                    "hideEasing": "linear",
+                    "showMethod": "fadeIn",
+                    "hideMethod": "fadeOut"
+                };
+            }
+
+            // Display TempData messages after DOM is ready
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>
+                    if (typeof toastr !== 'undefined') {
+                        toastr.success('@Html.Raw(TempData["SuccessMessage"])');
+                    } else {
+                        console.log('Success: @Html.Raw(TempData["SuccessMessage"])');
+                    }
+                    </text>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                    <text>
+                    if (typeof toastr !== 'undefined') {
+                        toastr.error('@Html.Raw(TempData["ErrorMessage"])');
+                    } else {
+                        console.log('Error: @Html.Raw(TempData["ErrorMessage"])');
+                    }
+                    </text>
+            }
+            @if (TempData["WarningMessage"] != null)
+            {
+                    <text>
+                    if (typeof toastr !== 'undefined') {
+                        toastr.warning('@Html.Raw(TempData["WarningMessage"])');
+                    } else {
+                        console.log('Warning: @Html.Raw(TempData["WarningMessage"])');
+                    }
+                    </text>
+            }
+            @if (TempData["InfoMessage"] != null)
+            {
+                    <text>
+                    if (typeof toastr !== 'undefined') {
+                        toastr.info('@Html.Raw(TempData["InfoMessage"])');
+                    } else {
+                        console.log('Info: @Html.Raw(TempData["InfoMessage"])');
+                    }
+                    </text>
+            }
+
+            @if (TempData["Success"] != null)
+            {
+                <text>
+                Notiflix.Notify.success("@TempData["Success"]");
+                </text>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <text>
+                Notiflix.Notify.failure("@TempData["Error"]");
+                </text>
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

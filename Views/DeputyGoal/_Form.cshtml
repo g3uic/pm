@@ -1,0 +1,70 @@
+﻿@model Performance_Management.ViewModels.DeputyGoalVMs.DeputyGoalViewModel
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DeputyGoalTitle"></label> <span class="text-danger">*</span>
+        <input asp-for="DeputyGoalTitle" class="form-control" />
+        <span asp-validation-for="DeputyGoalTitle" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="DeputyGoalNumber"></label> <span class="text-danger">*</span>
+        <input asp-for="DeputyGoalNumber" class="form-control" />
+        <span asp-validation-for="DeputyGoalNumber" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="DeputyGoalDueDate"></label> <span class="text-danger">*</span>
+        <input asp-for="DeputyGoalDueDate" type="date"
+               value="@Model.DeputyGoalDueDate.ToString("yyyy-MM-dd")"
+               class="form-control" />
+        <span asp-validation-for="DeputyGoalDueDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="TopGoalId"></label> <span class="text-danger">*</span>
+        <select asp-for="TopGoalId" class="form-control">
+            <option value="">-- اختر الهدف الإستراتيجي للأدارة العامة--</option>
+            @foreach (var topGoal in Model.TopGoals ?? new List<TopGoal>())
+            {
+                <option value="@topGoal.TopgoalId">@topGoal.TopgoalTitle</option>
+            }
+        </select>
+        <span asp-validation-for="TopGoalId" class="text-danger small"></span>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col-md-6 mb-3">
+            <label asp-for="DeptoffId"></label> <span class="text-danger">*</span>
+            <select asp-for="DeptoffId" class="form-control">
+                <option value="">-- اختر مكتب الوكالة --</option>
+                @foreach (var office in Model.DeputyOffices ?? new List<DeputyOffice>())
+                {
+                    <option value="@office.DeptoffId">@office.DeptoffName</option>
+                }
+            </select>
+            <span asp-validation-for="DeptoffId" class="text-danger small"></span>
+        </div>
+    }
+    else if (User.IsInRole("Deputy"))
+    {
+        <div class="col-md-6 mb-3">
+            <label asp-for="DeptoffId">مكتب الوكالة</label>
+            @{
+                var userOffice = Model.DeputyOffices?.FirstOrDefault();
+            }
+            @if (userOffice != null)
+            {
+                <input type="text" value="@userOffice.DeptoffName" class="form-control" readonly style="background-color: #f8f9fa;" />
+                <input type="hidden" asp-for="DeptoffId" value="@userOffice.DeptoffId" />
+                <small class="form-text text-muted">هذا هو مكتب الوكالة المخصص لك</small>
+            }
+            else
+            {
+                <input type="text" value="لم يتم تحديد مكتب الوكالة" class="form-control" readonly style="background-color: #f8f9fa;" />
+                <input type="hidden" asp-for="DeptoffId" />
+                <small class="form-text text-danger">يرجى التواصل مع المدير لتحديد مكتب الوكالة الخاص بك</small>
+            }
+            <span asp-validation-for="DeptoffId" class="text-danger small"></span>
+        </div>
+    }
+    <div class="col-12 p-3 text-center">
+        <button type="submit" class="btn btn-outline-success w-25">حفظ البيانات</button>
+    </div>
+</div>

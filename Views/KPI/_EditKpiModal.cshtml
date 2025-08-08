@@ -1,0 +1,43 @@
+﻿<div class="modal fade" id="editKpiModal" tabindex="-1" aria-labelledby="editKpiModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="editKpiForm" method="POST">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="editKpiModalLabel">تعديل مؤشر الأداء</h5>
+                    <button type="button" class="btn-close bg-light" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="KpiId" id="editKpiId">
+                    <input type="hidden" name="SubgoalId" id="editSubgoalId">
+                    <div class="mb-3">
+                        <label class="form-label">عنوان مؤشر الأداء *</label>
+                        <input type="text" name="KpiTitle" id="editKpiTitle" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label class="form-label">العدد المستهدف *</label>
+                            <input type="number" name="KpiTargetValue" id="editKpiTarget" class="form-control" required>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">العدد المنجز</label>
+                            <input type="number" name="KpiActualValue" id="editKpiActual" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-2">
+                        <label class="form-label">وقت الإنجاز المتوقع</label>
+                        <input type="date" name="KpiDueDate" id="editKpiDue" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">المشاريع</label>
+                        <textarea name="KpiProject" id="editKpiProject" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" onclick="confirmKPIUpdate()">حفظ</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

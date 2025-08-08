@@ -1,0 +1,46 @@
+﻿@model int
+
+<div class="modal fade" id="kpiModal" tabindex="-1" aria-labelledby="kpiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="kpiModalLabel">مؤشر الأداء</h5>
+                <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="Store" method="POST">
+                <input type="hidden" name="subgoalId" value="@Model" />
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">عنوان مؤشر الأداء <span class="text-danger">*</span></label>
+                        <input type="text" name="KpiTitle" class="form-control" required>
+                    </div>
+
+                    <div class="row g-2">
+                        <div class="col">
+                            <label class="form-label">العدد المستهدف <span class="text-danger">*</span></label>
+                            <input type="number" name="KpiTargetValue" class="form-control" required>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">العدد المنجز</label>
+                            <input type="number" name="KpiActualValue" class="form-control" value="0">
+                        </div>
+                    </div>
+
+                    <div class="mb-3 mt-3">
+                        <label class="form-label">وقت الإنجاز المتوقع</label>
+                        <input type="date" name="KpiDueDate" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">المشاريع</label>
+                        <textarea name="KpiProject" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-start">
+                    <button type="submit" class="btn btn-success">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,346 @@
+﻿@model Performance_Management.ViewModels.UserVMs.IUserFormViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="UserFirstName"> الاسم الأول <span class="text-danger"> *</span></label>
+        <input asp-for="UserFirstName" class="form-control" required />
+        <span asp-validation-for="UserFirstName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="UserLastName">الاسم الأخير <span class="text-danger"> *</span></label>
+        <input asp-for="UserLastName" class="form-control" required />
+        <span asp-validation-for="UserLastName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="UserEmail">البريد الإلكتروني <span class="text-danger"> *</span></label>
+        <input autocomplete="new-password" asp-for="UserEmail" class="form-control" required />
+        <span asp-validation-for="UserEmail" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="UserOfficePhone">رقم الهاتف</label>
+        <input asp-for="UserOfficePhone" class="form-control" />
+        <span asp-validation-for="UserOfficePhone" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        @{
+            var isEdit = ViewData["IsEdit"] != null && (bool)ViewData["IsEdit"];
+            var passwordLabel = isEdit ? "كلمة المرور الجديدة (اختياري)" : "كلمة المرور";
+        }
+        <label asp-for="UserPassword">
+            @passwordLabel @if(!isEdit) {
+            <span class="text-danger">*</span>
+                        }
+        </label>
+        @if (isEdit)
+        {
+            <input autocomplete="new-password" asp-for="UserPassword" type="password" class="form-control" data-val="false" />
+        }
+        else
+        {
+            <input autocomplete="new-password" asp-for="UserPassword" type="password" class="form-control" required />
+        }
+        <span asp-validation-for="UserPassword" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        @{
+            var confirmLabel = isEdit ? "تأكيد كلمة المرور الجديدة (اختياري)" : "تأكيد كلمة المرور";
+        }
+        <label asp-for="ConfirmPassword">
+            @confirmLabel @if(!isEdit) {
+            <span class="text-danger">*</span>
+                        }
+        </label>
+        @if (isEdit)
+        {
+            <input autocomplete="new-password" asp-for="ConfirmPassword" type="password" class="form-control" data-val="false" />
+        }
+        else
+        {
+            <input autocomplete="new-password" asp-for="ConfirmPassword" type="password" class="form-control" required />
+        }
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="RoleId">الدور <span class="text-danger">*</span></label>
+        <select asp-for="RoleId" asp-items="Model.Roles" required class="form-control" id="roleSelect">
+            <option value="">-- اختر الدور --</option>
+        </select>
+        <span asp-validation-for="RoleId" class="text-danger small"></span>
+    </div>
+
+    <!-- Deputy Office Fields -->
+    <div class="col-12">
+        <div class="row mb-4 deputy-fields d-none border rounded p-3 bg-light">
+            <h5 class="mb-3">بيانات مكتب النائب</h5>
+            <div class="mb-3 col-md-4">
+                <label asp-for="DeptoffName"> اسم المكتب<span class="text-danger deputy-required">*</span></label>
+                <input asp-for="DeptoffName" class="form-control deputy-field" />
+                <span asp-validation-for="DeptoffName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3 col-md-4">
+                <label asp-for="DeptoffVisionStatement">الرؤية</label>
+                <textarea asp-for="DeptoffVisionStatement" class="form-control"></textarea>
+                <span asp-validation-for="DeptoffVisionStatement" class="text-danger small"></span>
+            </div>
+            <div class="mb-3 col-md-4">
+                <label asp-for="DeptoffMissionStatement">الرسالة</label>
+                <textarea asp-for="DeptoffMissionStatement" class="form-control"></textarea>
+                <span asp-validation-for="DeptoffMissionStatement" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- General Directorate Fields -->
+    <div class="col-12">
+        <div class="row mb-4 gd-fields d-none border rounded p-3 bg-light">
+            <h5 class="mb-3">بيانات الإدارة العامة</h5>
+            <div class="mb-3 col-md-4">
+                <label asp-for="GdName">اسم الإدارة <span class="text-danger gd-required">*</span></label>
+                <input asp-for="GdName" class="form-control gd-field" />
+                <span asp-validation-for="GdName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3 col-md-4">
+                <label asp-for="GdVisionStatement">الرؤية</label>
+                <textarea asp-for="GdVisionStatement" class="form-control"></textarea>
+                <span asp-validation-for="GdVisionStatement" class="text-danger small"></span>
+            </div>
+            <div class="mb-3 col-md-4">
+                <label asp-for="GdMissionStatement">الرسالة</label>
+                <textarea asp-for="GdMissionStatement" class="form-control"></textarea>
+                <span asp-validation-for="GdMissionStatement" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 p-3 text-center">
+        <button type="submit" class="btn btn-outline-success w-25" id="saveBtn">حفظ البيانات</button>
+    </div>
+</div>
+
+<script>
+    // Main Form Script
+    document.addEventListener('DOMContentLoaded', function () {
+        const roleSelect = document.getElementById('roleSelect');
+        const deputyFields = document.querySelector('.deputy-fields');
+        const gdFields = document.querySelector('.gd-fields');
+        const deputyInputs = document.querySelectorAll('.deputy-field');
+        const gdInputs = document.querySelectorAll('.gd-field');
+        const form = document.querySelector('form');
+        const isEdit = @Html.Raw(Json.Serialize(ViewData["IsEdit"] != null && (bool)ViewData["IsEdit"]));
+
+        function toggleFieldsByRole() {
+            const selectedOption = roleSelect.options[roleSelect.selectedIndex];
+            const roleName = selectedOption ? selectedOption.text.trim() : '';
+
+            deputyFields.classList.add('d-none');
+            gdFields.classList.add('d-none');
+
+            // Clear and reset deputy fields
+            deputyInputs.forEach(input => {
+                input.removeAttribute('required');
+                if (roleName !== 'Deputy') {
+                    input.value = '';
+                }
+            });
+
+            // Clear and reset GD fields
+            gdInputs.forEach(input => {
+                input.removeAttribute('required');
+                if (roleName !== 'General Director') {
+                    input.value = '';
+                }
+            });
+
+            if (roleName === 'Deputy') {
+                deputyFields.classList.remove('d-none');
+                deputyInputs.forEach(input => input.setAttribute('required', 'required'));
+            } else if (roleName === 'General Director') {
+                gdFields.classList.remove('d-none');
+                gdInputs.forEach(input => input.setAttribute('required', 'required'));
+            }
+        }
+
+        if (roleSelect) {
+            roleSelect.addEventListener('change', toggleFieldsByRole);
+            // Initial call to show the correct fields based on current selection
+            toggleFieldsByRole();
+        }
+
+        // Remove client-side validation for password fields in edit mode
+        if (isEdit) {
+            const passwordField = document.querySelector('input[name="UserPassword"]');
+            const confirmPasswordField = document.querySelector('input[name="ConfirmPassword"]');
+
+            if (passwordField) {
+                passwordField.removeAttribute('data-val');
+                passwordField.removeAttribute('data-val-required');
+                passwordField.removeAttribute('data-val-length');
+                passwordField.removeAttribute('data-val-length-min');
+                passwordField.removeAttribute('data-val-length-max');
+                passwordField.removeAttribute('required');
+            }
+
+            if (confirmPasswordField) {
+                confirmPasswordField.removeAttribute('data-val');
+                confirmPasswordField.removeAttribute('data-val-equalto');
+                confirmPasswordField.removeAttribute('data-val-equalto-other');
+                confirmPasswordField.removeAttribute('required');
+            }
+        }
+
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault(); // Prevent default form submission
+
+                const selectedOption = roleSelect.options[roleSelect.selectedIndex];
+                const roleName = selectedOption ? selectedOption.text.trim() : '';
+
+                // Validation checks
+                if (roleName === 'Deputy') {
+                    const deptoffName = document.querySelector('input[name="DeptoffName"]');
+                    if (deptoffName && !deptoffName.value.trim()) {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'بيانات مطلوبة',
+                                text: 'اسم المكتب مطلوب',
+                                confirmButtonText: 'حسناً'
+                            });
+                        } else {
+                            alert('اسم المكتب مطلوب');
+                        }
+                        deptoffName.focus();
+                        return false;
+                    }
+                } else if (roleName === 'General Director') {
+                    const gdName = document.querySelector('input[name="GdName"]');
+                    if (gdName && !gdName.value.trim()) {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'بيانات مطلوبة',
+                                text: 'اسم الإدارة العامة مطلوب',
+                                confirmButtonText: 'حسناً'
+                            });
+                        } else {
+                            alert('اسم الإدارة العامة مطلوب');
+                        }
+                        gdName.focus();
+                        return false;
+                    }
+                }
+
+                // For edit mode, validate password confirmation only if password is provided
+                if (isEdit) {
+                    const passwordField = document.querySelector('input[name="UserPassword"]');
+                    const confirmPasswordField = document.querySelector('input[name="ConfirmPassword"]');
+
+                    if (passwordField && confirmPasswordField) {
+                        const password = passwordField.value;
+                        const confirmPassword = confirmPasswordField.value;
+
+                        // Only validate if password is provided
+                        if (password && password !== confirmPassword) {
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'خطأ في كلمة المرور',
+                                    text: 'كلمات المرور غير متطابقة',
+                                    confirmButtonText: 'حسناً'
+                                });
+                            } else {
+                                alert('كلمات المرور غير متطابقة');
+                            }
+                            confirmPasswordField.focus();
+                            return false;
+                        }
+                    }
+                }
+
+                // Show loading state
+                const saveBtn = document.getElementById('saveBtn');
+                const originalText = saveBtn.innerHTML;
+                saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> جاري الحفظ...';
+                saveBtn.disabled = true;
+
+                // Create FormData from the form
+                const formData = new FormData(form);
+
+                // Submit form with proper error handling
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (response.redirected) {
+                        // Successful redirect to Index page
+                        // Set success message in sessionStorage before redirect
+                        sessionStorage.setItem('userOperationSuccess', isEdit ? 'تم تحديث بيانات المستخدم بنجاح' : 'تم إنشاء المستخدم بنجاح');
+                        window.location.href = response.url;
+                        return;
+                    }
+
+                    if (response.ok) {
+                        return response.text();
+                    }
+
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                })
+                .then(html => {
+                    if (!html) return; // Already redirected
+
+                    // Check if we got HTML back (validation errors)
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+
+                    // Look for validation errors
+                    const validationErrors = doc.querySelectorAll('.field-validation-error:not(:empty), .validation-summary-errors li, .text-danger:not(:empty)');
+
+                    if (validationErrors.length > 0) {
+                        // There are validation errors - replace current content
+                        document.documentElement.innerHTML = html;
+                        // Reset button state will be handled by the new page load
+                    } else {
+                        // Check if it's a success (look for success indicators in the response)
+                        if (html.includes('Index') || html.includes('قائمة المستخدمين') || html.includes('table')) {
+                            // Success - we got the index page back
+                            sessionStorage.setItem('userOperationSuccess', isEdit ? 'تم تحديث بيانات المستخدم بنجاح' : 'تم إنشاء المستخدم بنجاح');
+                            window.location.href = '@Url.Action("Index", "User")';
+                        } else {
+                            // Unknown response - assume success
+                            sessionStorage.setItem('userOperationSuccess', isEdit ? 'تم تحديث بيانات المستخدم بنجاح' : 'تم إنشاء المستخدم بنجاح');
+                            window.location.href = '@Url.Action("Index", "User")';
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+
+                    // Reset button state
+                    saveBtn.innerHTML = originalText;
+                    saveBtn.disabled = false;
+
+                    // Show error message
+                    if (typeof toastr !== 'undefined') {
+                        toastr.error('حدث خطأ أثناء حفظ البيانات');
+                    } else if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'خطأ',
+                            text: 'حدث خطأ أثناء حفظ البيانات',
+                            confirmButtonText: 'حسناً'
+                        });
+                    } else {
+                        alert('حدث خطأ أثناء حفظ البيانات');
+                    }
+                });
+            });
+        }
+    });
+</script>

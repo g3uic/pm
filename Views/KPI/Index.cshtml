@@ -1,0 +1,607 @@
+﻿@model Performance_Management.ViewModels.KpiVMs.KpiIndexViewModel
+@{
+    ViewData["Title"] = "مؤشرات الأداء للهدف الفرعي";
+}
+
+<main class="flex-grow-1 p-4">
+    <div class="card-chart"></div>
+    <div class="row justify-content-center">
+        <div class="row align-items-center mt-4 mb-4">
+            <div class="col-md-12 card p-3">
+                <label for="subgoal_id" class="form-label">اختر هدف فرعي:</label>
+                <select name="subgoal_id" id="subgoal_id" class="form-select">
+                    @{
+                        var currentSubgoalId = Context.Request.Query["subgoalId"].ToString();
+                        var isAllSelected = string.IsNullOrEmpty(currentSubgoalId) || currentSubgoalId == "all";
+                    }
+                    <option value="all" selected="@isAllSelected">الكل</option>
+                    @if (Model.SubGoals != null)
+                    {
+                        @foreach (var goal in Model.SubGoals)
+                        {
+                            <option value="@goal.SubgoalId"
+                                    selected="@(Model.SubGoal?.SubgoalId == goal.SubgoalId)">
+                                @goal.SubgoalTitle
+                            </option>
+                        }
+                    }
+                </select>
+                <small class="text-muted mt-2 d-block">اختر "الكل" لعرض مؤشرات الأداء لجميع الأهداف الفرعية.</small>
+            </div>
+        </div>
+        <div class="col-md-12">
+            @if (Model.AllSubGoals != null && Model.AllSubGoals.Any())
+            {
+                @foreach (var subGoal in Model.AllSubGoals)
+                {
+                    <div class="card shadow-sm p-4 mb-4">
+                        <!-- Top Action Buttons -->
+                        <div class="d-flex flex-wrap justify-content-end mb-4 gap-2">
+                            <a asp-controller="SubGoal" asp-action="Edit" asp-route-id="@subGoal.SubgoalId"
+                               class="btn btn-border d-flex align-items-center">
+                                <i class="fa fa-pen me-2"></i>
+                                <span>تعديل الهدف الفرعي</span>
+                            </a>
+                            <button class="btn btn-border d-flex align-items-center" onclick="printSpecificContent()">
+                                <i class="fa fa-print me-2"></i>
+                                <span>طباعة</span>
+                            </button>
+                        </div>
+                        <!-- Sub-Goal Section -->
+                        <div class="card p-4 mb-4 bg-light">
+                            <div class="d-flex flex-wrap align-items-center mb-3">
+                                <h2 class="h5 card-title text-dark mb-0">الهدف الفرعي: @subGoal.SubgoalTitle</h2>
+                                <span class="badge text-box text-dark ms-3">
+                                    الهدف الاستراتيجي: @(subGoal.Deputygoal?.DeputygoalTitle ?? "-")
+                                </span>
+                            </div>
+                            <p class="card-text text-muted mb-4">تاريخ الاستحقاق: @subGoal.SubgoalDueDate</p>
+                            <!-- Progress Summary -->
+                            <div class="d-flex justify-content-end mb-4">
+                                @{
+                                    var totalTarget = subGoal.Kpis?.Sum(k => k.KpiTargetValue) ?? 0;
+                                    var totalActual = subGoal.Kpis?.Sum(k => k.KpiActualValue) ?? 0;
+                                    var overallProgress = totalTarget > 0 ? Math.Round((totalActual / totalTarget) * 100, 0) : 0;
+                                }
+                                <span class="text-danger fw-bold ms-3 text-nowrap">نسبة الإنجاز الكلية @overallProgress%</span>
+                            </div>
+
+                            <!-- KPI Table -->
+                            <div class="table-responsive">
+                                <table class="table custom-table table-bordered align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>مؤشر الأداء</th>
+                                            <th>العدد المستهدف</th>
+                                            <th>المشروع</th>
+                                            <th>المحور</th>
+                                            <th>وقت الإنجاز المتوقع</th>
+                                            <th>نسبة الإنجاز</th>
+                                            <th>المرفقات</th>
+                                            <th>العمليات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (subGoal.Kpis != null && subGoal.Kpis.Any())
+                                        {
+                                            @foreach (var kpi in subGoal.Kpis)
+                                            {
+                                                <tr>
+                                                    <td>@(subGoal.Kpis.ToList().IndexOf(kpi) + 1)</td>
+                                                    <td>@kpi.KpiTitle</td>
+                                                    <td>@kpi.KpiTargetValue</td>
+                                                    <td>@kpi.KpiProject</td>
+                                                    <td>
+                                                        <div class="input-group input-group-sm inde">
+                                                            <form method="post" asp-action="Decrement" asp-route-id="@kpi.KpiId">
+                                                                @Html.AntiForgeryToken()
+                                                                <button class="btn border-0 btn-outline-secondary" type="submit">-</button>
+                                                            </form>
+
+                                                            <input type="number" readonly value="@kpi.KpiActualValue"
+                                                                   class="form-control text-center form-control-sm" />
+
+                                                            <form method="post" asp-action="Increment" asp-route-id="@kpi.KpiId">
+                                                                @Html.AntiForgeryToken()
+                                                                <button class="btn border-0 btn-outline-secondary" type="submit">+</button>
+                                                            </form>
+                                                        </div>
+                                                    </td>
+                                                    <td>@kpi.KpiDueDate</td>
+                                                    <td>
+                                                        <span class="text-danger">
+                                                            @{
+                                                                var progress = kpi.KpiTargetValue > 0 ?
+                                                                Math.Round((double)(kpi.KpiActualValue / kpi.KpiTargetValue) * 100, 0) : 0;
+                                                            }
+                                                            @progress%
+                                                        </span>
+                                                    </td>
+                                                    <td class="custom-icons">
+                                                        <a href="#" class="btn-view-evidence text-decoration-none"
+                                                           data-kpi-id="@kpi.KpiId" data-bs-toggle="modal"
+                                                           data-bs-target="#evidenceListModal">
+                                                            <i class="fa fa-eye"></i>
+                                                        </a>
+                                                        <a href="#" class="btn-evidence"
+                                                           data-kpi-id="@kpi.KpiId" data-bs-toggle="modal"
+                                                           data-bs-target="#evidenceModal">
+                                                            <i class="fa fa-file-upload"></i>
+                                                        </a>
+                                                    </td>
+                                                    <td class="custom-actions">
+                                                        <a href="#" class="text-primary"
+                                                           data-bs-toggle="modal"
+                                                           data-bs-target="#editKpiModal"
+                                                           data-id="@kpi.KpiId"
+                                                           data-title="@kpi.KpiTitle"
+                                                           data-target="@kpi.KpiTargetValue"
+                                                           data-actual="@kpi.KpiActualValue"
+                                                           data-due="@(kpi.KpiDueDate?.ToString("yyyy-MM-dd"))"
+                                                           data-project="@kpi.KpiProject"
+                                                           data-subgoal-id="@subGoal.SubgoalId">
+                                                            تعديل
+                                                        </a>
+                                                        <form asp-action="Delete" method="post" class="delete-form d-inline">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="id" value="@kpi.KpiId" />
+                                                            <button type="button" class="btn btn-link text-danger p-0 m-0r btn-delete"
+                                                                    data-kpi-id="@kpi.KpiId"
+                                                                    data-kpi-title="@kpi.KpiTitle">
+                                                                حذف
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="9" class="text-center">لا توجد مؤشرات أداء مضافة حتى الآن.</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-start mt-4">
+                            <a href="#" class="btn btn-success d-flex align-items-center add-kpi-btn"
+                               data-bs-toggle="modal" data-bs-target="#kpiModal" data-subgoal-id="@subGoal.SubgoalId">
+                                <i class="fa fa-plus me-2"></i>
+                                <span>إضافة مؤشر أداء +</span>
+                            </a>
+                        </div>
+                    </div>
+                }
+
+                @await Html.PartialAsync("_Pagination", Model.AllSubGoals)
+            }
+            else if (Model.SubGoal != null)
+            {
+                <div class="card shadow-sm p-4 mb-4">
+                    <!-- Top Action Buttons -->
+                    <div class="d-flex flex-wrap justify-content-end mb-4 gap-2">
+                        <a asp-controller="SubGoal" asp-action="Edit" asp-route-id="@Model.SubGoal.SubgoalId"
+                           class="btn btn-border d-flex align-items-center">
+                            <i class="fa fa-pen me-2"></i>
+                            <span>تعديل الهدف الفرعي</span>
+                        </a>
+                        <button class="btn btn-border d-flex align-items-center">
+                            <i class="fa fa-print me-2"></i>
+                            <span>طباعة</span>
+                        </button>
+                    </div>
+                    <!-- Sub-Goal Section -->
+                    <div class="card p-4 mb-4 bg-light">
+                        <div class="d-flex flex-wrap align-items-center mb-3">
+                            <h2 class="h5 card-title text-dark mb-0">الهدف الفرعي: @Model.SubGoal.SubgoalTitle</h2>
+                            <span class="badge text-box text-dark ms-3">
+                                الهدف الاستراتيجي: @(Model.SubGoal.Deputygoal?.DeputygoalTitle ?? "-")
+                            </span>
+                        </div>
+                        <p class="card-text text-muted mb-4">تاريخ الاستحقاق: @Model.SubGoal.SubgoalDueDate</p>
+                        <!-- Progress Summary -->
+                        <div class="d-flex justify-content-end mb-4">
+                            @{
+                                var totalTarget = Model.Kpis?.Sum(k => (decimal)k.KpiTargetValue) ?? 0;
+                                var totalActual = Model.Kpis?.Sum(k => (decimal)k.KpiActualValue) ?? 0;
+                                var overallProgress = totalTarget > 0 ? Math.Round((double)(totalActual / totalTarget) * 100, 0) : 0;
+                            }
+                            <span class="text-danger fw-bold ms-3 text-nowrap">نسبة الإنجاز الكلية @overallProgress%</span>
+                        </div>
+
+                        <!-- KPI Table -->
+                        <div class="table-responsive">
+                            <table class="table custom-table table-bordered align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>مؤشر الأداء</th>
+                                        <th>العدد المستهدف</th>
+                                        <th>المشروع</th>
+                                        <th>المحور</th>
+                                        <th>وقت الإنجاز المتوقع</th>
+                                        <th>نسبة الإنجاز</th>
+                                        <th>المرفقات</th>
+                                        <th>العمليات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.Kpis != null && Model.Kpis.Any())
+                                    {
+                                        @foreach (var kpi in Model.Kpis)
+                                        {
+                                            <tr>
+                                                <td>@(Model.Kpis.IndexOf(kpi) + 1)</td>
+                                                <td>@kpi.KpiTitle</td>
+                                                <td>@kpi.KpiTargetValue</td>
+                                                <td>@kpi.KpiProject</td>
+                                                <td>
+                                                    <div class="input-group input-group-sm inde">
+                                                        <form method="post" asp-action="Decrement" asp-route-id="@kpi.KpiId">
+                                                            @Html.AntiForgeryToken()
+                                                            <button class="btn border-0 btn-outline-secondary" type="submit">-</button>
+                                                        </form>
+
+                                                        <input type="number" readonly value="@kpi.KpiActualValue"
+                                                               class="form-control text-center form-control-sm" />
+
+                                                        <form method="post" asp-action="Increment" asp-route-id="@kpi.KpiId">
+                                                            @Html.AntiForgeryToken()
+                                                            <button class="btn border-0 btn-outline-secondary" type="submit">+</button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                                <td>@kpi.KpiDueDate?.ToString("yyyy-MM-dd")</td>
+                                                <td>
+                                                    <span class="text-danger">
+                                                        @{
+                                                            var progress = kpi.KpiTargetValue > 0 ?
+                                                            Math.Round((double)(kpi.KpiActualValue / kpi.KpiTargetValue) * 100, 0) : 0;
+                                                        }
+                                                        @progress%
+                                                    </span>
+                                                </td>
+                                                <td class="custom-icons">
+                                                    <a href="#" class="btn-view-evidence text-decoration-none"
+                                                       data-kpi-id="@kpi.KpiId" data-bs-toggle="modal"
+                                                       data-bs-target="#evidenceListModal">
+                                                        <i class="fa fa-eye"></i>
+                                                    </a>
+                                                    <a href="#" class="btn-evidence"
+                                                       data-kpi-id="@kpi.KpiId" data-bs-toggle="modal"
+                                                       data-bs-target="#evidenceModal">
+                                                        <i class="fa fa-file-upload"></i>
+                                                    </a>
+                                                </td>
+                                                <td class="custom-actions">
+                                                    <a href="#" class="text-primary"
+                                                       data-bs-toggle="modal"
+                                                       data-bs-target="#editKpiModal"
+                                                       data-id="@kpi.KpiId"
+                                                       data-title="@kpi.KpiTitle"
+                                                       data-target="@kpi.KpiTargetValue"
+                                                       data-actual="@kpi.KpiActualValue"
+                                                       data-due="@(kpi.KpiDueDate?.ToString("yyyy-MM-dd"))"
+                                                       data-project="@kpi.KpiProject"
+                                                       data-subgoal-id="@Model.SubGoal.SubgoalId">
+                                                        تعديل
+                                                    </a>
+                                                    <form asp-action="Delete" method="post" class="delete-form d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@kpi.KpiId" />
+                                                        <button type="submit" class="btn btn-link text-danger p-0 m-0r btn-delete">
+                                                            حذف
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="9" class="text-center">لا توجد مؤشرات أداء مضافة حتى الآن.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-start mt-4">
+                        <a href="#" class="btn btn-success d-flex align-items-center add-kpi-btn"
+                           data-bs-toggle="modal" data-bs-target="#kpiModal" data-subgoal-id="@Model.SubGoal.SubgoalId">
+                            <i class="fa fa-plus me-2"></i>
+                            <span>إضافة مؤشر أداء +</span>
+                        </a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm p-4 mb-4 text-center">
+                    <h5 class="text-muted">اختر هدف فرعي لعرض مؤشرات الأداء</h5>
+                    <p class="text-muted">استخدم القائمة المنسدلة أعلاه لاختيار هدف فرعي معين أو اختر "الكل" لعرض جميع الأهداف الفرعية.</p>
+                </div>
+            }
+        </div>
+    </div>
+</main>
+
+<!-- Modals -->
+@await Html.PartialAsync("_KpiModal", Model.SubGoal?.SubgoalId ?? 0)
+@await Html.PartialAsync("_EditKpiModal")
+@await Html.PartialAsync("_ConfirmEditModal")
+@await Html.PartialAsync("_EvidenceModal")
+@await Html.PartialAsync("_EvidenceListModal")
+
+@section Styles {
+    <style>
+        /* Add this CSS to your stylesheet or in a <style> tag */
+        @@media print {
+            /* Hide elements that shouldn't be printed */
+            .btn-border,
+            .btn-success,
+            .custom-actions,
+            .custom-icons,
+            .d-flex.justify-content-end.mb-4.gap-2 {
+            display: none !important;
+        }
+    
+        /* Make sure the table fits on the page */
+        .table {
+            font-size: 12px;
+        }
+    
+        /* Remove shadows and borders for cleaner print */
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #000 !important;
+        }
+    
+        /* Ensure page breaks work properly */
+        .card.shadow-sm.p-4.mb-4 {
+            page-break-inside: avoid;
+        }
+    
+        /* Make text darker for better print quality */
+        .text-muted {
+            color: #000 !important;
+        }
+    
+        /* Adjust margins for print */
+        @@page {
+                margin: 1cm;
+            }
+        }
+
+        .rtl-popup {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .rtl-popup .swal2-title,
+        .rtl-popup .swal2-content {
+            text-align: center;
+        }
+
+        .rtl-popup .swal2-actions {
+            flex-direction: row-reverse;
+        }
+
+    </style>
+}
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const editModal = document.getElementById('editKpiModal');
+            editModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const id = button.getAttribute('data-id');
+                const title = button.getAttribute('data-title');
+                const target = button.getAttribute('data-target');
+                const actual = button.getAttribute('data-actual');
+                const due = button.getAttribute('data-due');
+                const project = button.getAttribute('data-project');
+                const subgoalId = button.getAttribute('data-subgoal-id');
+
+                document.getElementById('editKpiForm').action = `/KPI/Update/${id}`;
+                document.getElementById('editKpiId').value = id;
+                document.getElementById('editKpiTitle').value = title;
+                document.getElementById('editKpiTarget').value = target;
+                document.getElementById('editKpiActual').value = actual;
+                document.getElementById('editKpiDue').value = due;
+                document.getElementById('editKpiProject').value = project;
+
+                // Add hidden field for SubgoalId
+                let subgoalIdField = document.getElementById('editSubgoalId');
+                if (!subgoalIdField) {
+                    subgoalIdField = document.createElement('input');
+                    subgoalIdField.type = 'hidden';
+                    subgoalIdField.id = 'editSubgoalId';
+                    subgoalIdField.name = 'SubgoalId';
+                    document.getElementById('editKpiForm').appendChild(subgoalIdField);
+                }
+                subgoalIdField.value = subgoalId;
+            });
+
+            // Handle KPI modal for different subgoals
+            document.querySelectorAll('.add-kpi-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const subgoalId = btn.getAttribute('data-subgoal-id');
+                    const hiddenInput = document.querySelector('#kpiModal input[name="subgoalId"]');
+                    if (hiddenInput) {
+                        hiddenInput.value = subgoalId;
+                    }
+                });
+            });
+
+            document.querySelectorAll('.btn-evidence').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const kpiId = btn.getAttribute('data-kpi-id');
+                    document.getElementById('modal_kpi_id').value = kpiId;
+                });
+            });
+
+            const selector = document.getElementById('subgoal_id');
+            selector.addEventListener('change', function () {
+                const selected = this.value;
+                window.location.href = `/KPI/Index?subgoalId=${selected}`;
+            });
+
+            // File input handling
+            const fileInput = document.querySelector('.custom-file-input');
+            const fileTextInput = document.querySelector('.custom-file-text');
+            const fileButton = document.querySelector('.custom-file-button');
+            if (fileInput && fileTextInput && fileButton) {
+                fileInput.addEventListener('change', function () {
+                    if (this.files && this.files.length > 0) {
+                        fileTextInput.value = this.files[0].name;
+                    } else {
+                        fileTextInput.value = '';
+                    }
+                });
+                fileButton.addEventListener('click', function () {
+                    fileInput.click();
+                });
+                fileTextInput.addEventListener('click', function () {
+                    fileInput.click();
+                });
+            }
+
+            // Evidence list modal handling
+            document.querySelectorAll('.btn-view-evidence').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const kpiId = btn.dataset.kpiId;
+                    const container = document.getElementById('evidence-list-container');
+                    container.innerHTML = '<p class="text-muted">جارٍ تحميل المرفقات...</p>';
+
+                    fetch(`/KPI/GetEvidences/${kpiId}`)
+                        .then(res => {
+                            if (!res.ok) throw new Error('Failed to load');
+                            return res.text();
+                        })
+                        .then(html => {
+                            container.innerHTML = html;
+                        })
+                        .catch(() => {
+                            container.innerHTML = '<p class="text-danger">فشل في تحميل البيانات.</p>';
+                        });
+                });
+            });
+
+            // Failure type toggle
+            const failureYes = document.getElementById('failure_yes');
+            const failureNo = document.getElementById('failure_no');
+            const failureTypeContainer = document.getElementById('failureTypeContainer');
+
+            function toggleFailureType() {
+                if (failureYes && failureYes.checked) {
+                    failureTypeContainer.style.display = 'block';
+                } else {
+                    failureTypeContainer.style.display = 'none';
+                }
+            }
+
+            if (failureYes && failureNo && failureTypeContainer) {
+                failureYes.addEventListener('change', toggleFailureType);
+                failureNo.addEventListener('change', toggleFailureType);
+                toggleFailureType();
+            }
+        });
+
+        function confirmKPIUpdate() {
+            const modal = new bootstrap.Modal(document.getElementById('confirmEditModal'));
+            modal.show();
+        }
+
+        function submitKPIForm() {
+            document.getElementById('editKpiForm').submit();
+        }
+
+                function printPage() {
+            // Hide buttons and unnecessary elements before printing
+            const actionButtons = document.querySelectorAll('.btn-border, .btn-success, .custom-actions, .custom-icons');
+            const originalDisplay = [];
+
+            // Store original display values and hide elements
+            actionButtons.forEach((element, index) => {
+                originalDisplay[index] = element.style.display;
+                element.style.display = 'none';
+            });
+
+            // Print the page
+            window.print();
+
+            // Restore original display values after printing
+            actionButtons.forEach((element, index) => {
+                element.style.display = originalDisplay[index];
+            });
+        }
+
+        // Alternative: Print only the specific content area
+        function printSpecificContent() {
+            const printContent = document.querySelector('.card.shadow-sm.p-4.mb-4');
+            const originalContent = document.body.innerHTML;
+
+            // Replace body content with only the printable content
+            document.body.innerHTML = printContent.outerHTML;
+
+            // Print
+            window.print();
+
+            // Restore original content
+            document.body.innerHTML = originalContent;
+
+            // Re-attach event listeners if needed
+            location.reload();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Handle delete button clicks
+            document.querySelectorAll('.btn-delete').forEach(function(button) {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    const kpiId = this.getAttribute('data-kpi-id');
+                    const kpiTitle = this.getAttribute('data-kpi-title');
+                    const form = this.closest('form');
+
+                    Swal.fire({
+                        title: 'هل أنت متأكد؟',
+                        text: `سيتم حذف مؤشر الأداء "${kpiTitle}" نهائياً ولن يمكن استرداده!`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'نعم، احذف!',
+                        cancelButtonText: 'إلغاء',
+                        reverseButtons: true,
+                        customClass: {
+                            popup: 'rtl-popup'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Show loading
+                            Swal.fire({
+                                title: 'جارٍ الحذف...',
+                                allowOutsideClick: false,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+
+                            // Submit the form
+                            form.submit();
+                        }
+                    });
+                });
+            });
+        });
+
+    </script>
+}

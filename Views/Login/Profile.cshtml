@@ -1,0 +1,134 @@
+﻿@model Performance_Management.ViewModels.AccountVMs.ProfileViewModel
+@{
+    ViewData["Title"] = "تحديث الملف الشخصي";
+}
+
+<div style="padding: 17px;" class="card-chart">
+    <span class="-">@ViewData["Title"]</span>
+</div>
+
+<div class="container mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <form asp-action="Profile" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="UserFirstName" class="form-label"></label>
+                    <input asp-for="UserFirstName" class="form-control" />
+                    <span asp-validation-for="UserFirstName" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="UserLastName" class="form-label"></label>
+                    <input asp-for="UserLastName" class="form-control" />
+                    <span asp-validation-for="UserLastName" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="UserEmail" class="form-label"></label>
+                    <input asp-for="UserEmail" class="form-control" />
+                    <span asp-validation-for="UserEmail" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="UserOfficePhone" class="form-label"></label>
+                    <input asp-for="UserOfficePhone" class="form-control" />
+                    <span asp-validation-for="UserOfficePhone" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="UserPassword" class="form-label"></label>
+                    <input asp-for="UserPassword" type="password" class="form-control" />
+                    <span asp-validation-for="UserPassword" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        @if (User.IsInRole("Deputy"))
+        {
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5>معلومات المكتب النيابي</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="DeptoffName" class="form-label"></label>
+                        <input asp-for="DeptoffName" class="form-control" />
+                        <span asp-validation-for="DeptoffName" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DeptoffVisionStatement" class="form-label"></label>
+                        <textarea asp-for="DeptoffVisionStatement" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="DeptoffVisionStatement" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DeptoffMissionStatement" class="form-label"></label>
+                        <textarea asp-for="DeptoffMissionStatement" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="DeptoffMissionStatement" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (User.IsInRole("General Director"))
+        {
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5>معلومات المديرية العامة</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="GdName" class="form-label"></label>
+                        <input asp-for="GdName" class="form-control" />
+                        <span asp-validation-for="GdName" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="GdVisionStatement" class="form-label"></label>
+                        <textarea asp-for="GdVisionStatement" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="GdVisionStatement" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="GdMissionStatement" class="form-label"></label>
+                        <textarea asp-for="GdMissionStatement" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="GdMissionStatement" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

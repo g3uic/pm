@@ -1,0 +1,32 @@
+﻿@model Performance_Management.ViewModels.TopGoalVMs.TopGoalCreateEditViewModel
+@{
+    ViewData["Title"] = "تعديل الهدف";
+}
+
+<div class="card-chart"></div>
+<div class="container">
+    <div class="card p-4">
+        <div class="card-header d-flex justify-content-between">
+            <h3>تعديل الهدف</h3>
+            <a asp-action="Index" class="btn btn-border">
+                رجوع <i class="fa fa-arrow-left text-danger"></i>
+            </a>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="POST" id="editForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="TopgoalId" />
+                <partial name="_Form" model="Model" />
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Initialize datepicker with Arabic locale
+            $('input[type="date"]').attr('min', new Date().toISOString().split('T')[0]);
+        });
+    </script>
+}

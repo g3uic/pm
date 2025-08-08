@@ -1,0 +1,146 @@
+﻿@model Performance_Management.Helpers.PaginatedList<Performance_Management.ViewModels.SubGoalVMs.SubGoalIndexViewModel>
+@{
+    ViewData["Title"] = "الأهداف الفرعية";
+}
+
+<div class="card-chart"></div>
+<div class="container">
+    <div class="card p-4">
+        <div class="card-header d-flex justify-content-between">
+            <h3>قائمة الأهداف الفرعية</h3>
+            <a asp-action="Create" class="btn btn-border">
+                <i class="fa fa-plus"></i> هدف فرعي جديد
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>الرقم</th>
+                            <th>العنوان</th>
+                            <th>تاريخ الاستحقاق</th>
+                            <th>هدف الوكالة</th>
+                            <th>القسم</th>
+                            <th>التحكم</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            @foreach (var goal in Model)
+                            {
+                                <tr>
+                                    <td>@goal.SubgoalId</td>
+                                    <td>@goal.SubgoalTitle</td>
+                                    <td>@goal.SubgoalDueDate.ToShortDateString()</td>
+                                    <td>@(goal.DeputyGoalTitle ?? "-")</td>
+                                    <td>@(goal.DepartmentName ?? "-")</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Index" asp-controller="Kpi" asp-route-subgoalId="@goal.SubgoalId" class="btn btn-sm btn-border">
+                                                <i class="fa fa-chart-bar text-success"></i> المؤشرات
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@goal.SubgoalId" class="btn btn-sm btn-border">
+                                                <i class="fa fa-edit text-primary"></i> تعديل
+                                            </a>
+                                            <form asp-action="Delete" asp-route-id="@goal.SubgoalId" method="POST" class="delete-form d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-border btn-delete">
+                                                    <i class="fa fa-trash text-danger"></i> حذف
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center">لا توجد بيانات متاحة</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <div class="pagination-container">
+                    <ul class="pagination justify-content-center">
+                        @if (Model.HasPreviousPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Index", new { page = Model.PageIndex - 1 })" aria-label="السابق">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">&laquo;</span>
+                            </li>
+                        }
+
+                        @for (var i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { page = i })">@i</a>
+                            </li>
+                        }
+
+                        @if (Model.HasNextPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Index", new { page = Model.PageIndex + 1 })" aria-label="التالي">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">&raquo;</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.delete-form').on('submit', function (e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: 'هل أنت متأكد؟',
+                    text: "لن تتمكن من استعادة هذا الهدف الفرعي!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'نعم، احذفه!',
+                    cancelButtonText: 'إلغاء',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        this.submit();
+                    }
+                });
+            });
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>
+                        toastr.success('@TempData["SuccessMessage"]');
+                    </text>
+            }
+        });
+    </script>
+}

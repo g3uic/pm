@@ -1,0 +1,55 @@
+﻿@model Performance_Management.ViewModels.SubGoalVMs.SubGoalCreateEditViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label>عنوان الهدف الفرعي <span class="text-danger">*</span></label>
+        <input asp-for="SubgoalTitle" class="form-control" />
+        <span asp-validation-for="SubgoalTitle" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label>رقم الهدف الفرعي <span class="text-danger">*</span></label>
+        <input asp-for="SubgoalNumber" class="form-control" />
+        <span asp-validation-for="SubgoalNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label>تاريخ الاستحقاق <span class="text-danger">*</span></label>
+        <input asp-for="SubgoalDueDate" type="date" class="form-control" />
+        <span asp-validation-for="SubgoalDueDate" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label>هدف النائب <span class="text-danger">*</span></label>
+        <select asp-for="DeputygoalId" class="form-control">
+            <option value="">-- اختر هدف النائب --</option>
+            @if (ViewBag.DeputyGoals != null)
+            {
+                foreach (var item in ViewBag.DeputyGoals as SelectList)
+                {
+                    <option value="@item.Value">@item.Text</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="DeputygoalId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label>القسم <span class="text-danger">*</span></label>
+        <select asp-for="DeptId" class="form-control">
+            <option value="">-- اختر القسم --</option>
+            @if (ViewBag.Departments != null)
+            {
+                foreach (var item in ViewBag.Departments as SelectList)
+                {
+                    <option value="@item.Value">@item.Text</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="DeptId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 p-3 text-center">
+        <button type="submit" class="btn btn-outline-success w-25">حفظ البيانات</button>
+    </div>
+</div>

@@ -1,0 +1,341 @@
+﻿@model Performance_Management.ViewModels.GoalVMs.GoalTreeViewModel
+@{
+    ViewData["Title"] = "خريطة الأهداف";
+}
+
+<div class="container py-4">
+    <div class="card shadow rounded">
+        <div class="card-header maintreeheader text-white">
+            <h5 class="mb-0"><i class="fas fa-sitemap me-2"></i> خريطة الأهداف</h5>
+            <div class="d-flex justify-content-start mt-2">
+                <button class="btn btn-sm btn-outline-light me-2" id="expand-all">
+                    <i class="fas fa-expand me-1"></i> فتح الكل
+                </button>
+                <button class="btn btn-sm btn-outline-light" id="collapse-all">
+                    <i class="fas fa-compress me-1"></i> غلق الكل
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Page Size Selector -->
+            <div class="row mb-3">
+                <div class="col-md-3 ms-auto">
+                    <div class="input-group">
+                        <label class="input-group-text" for="pageSizeSelect">العناصر في الصفحة:</label>
+                        <select class="form-select" id="pageSizeSelect" onchange="changePageSize(this)">
+                            <option value="5" selected="@(Model.Pagination.PageSize == 5)">5</option>
+                            <option value="10" selected="@(Model.Pagination.PageSize == 10)">10</option>
+                            <option value="20" selected="@(Model.Pagination.PageSize == 20)">20</option>
+                            <option value="50" selected="@(Model.Pagination.PageSize == 50)">50</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Tree -->
+            <div class="goals-tree">
+                @foreach (var topGoal in Model.TopGoals)
+                {
+                    <div class="tree-node top-node">
+                        <div class="node-content bg-primary-light" data-bs-toggle="collapse" href="#topGoal-@topGoal.TopgoalId" aria-expanded="false">
+                            <div class="node-title d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-bullseye me-2"></i>
+                                    <strong>@topGoal.TopgoalTitle</strong>
+                                    <span class="node-entity">(@topGoal.GeneralDirectorateName ?? "غير معروف")</span>
+                                </div>
+                                <i class="fas fa-chevron-down toggle-icon"></i>
+                            </div>
+                        </div>
+
+                        <div class="collapse" id="topGoal-@topGoal.TopgoalId">
+                            @foreach (var deputyGoal in topGoal.DeputyGoals)
+                            {
+                                <div class="tree-branch">
+                                    <div class="tree-node deputy-node">
+                                        <div class="node-content bg-info-light" data-bs-toggle="collapse" href="#deputyGoal-@deputyGoal.DeputygoalId">
+                                            <div class="node-title d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <i class="fas fa-chevron-down me-2"></i>
+                                                    @deputyGoal.DeputygoalTitle
+                                                    <span class="node-entity">(@deputyGoal.DeputyOfficeName ?? "غير معروف")</span>
+                                                </div>
+                                                <i class="fas fa-chevron-down toggle-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="collapse" id="deputyGoal-@deputyGoal.DeputygoalId">
+                                            @foreach (var subGoal in deputyGoal.SubGoals)
+                                            {
+                                                <div class="tree-branch">
+                                                    <div class="tree-node sub-node">
+                                                        <div class="node-content" data-bs-toggle="collapse" href="#subGoal-@subGoal.SubgoalId">
+                                                            <div class="node-title d-flex justify-content-between align-items-center">
+                                                                <div>
+                                                                    <i class="fas fa-circle-notch me-2"></i>
+                                                                    @subGoal.SubgoalTitle
+                                                                    <span class="node-entity">(@subGoal.DepartmentName ?? "غير معروف")</span>
+                                                                </div>
+                                                                <i class="fas fa-chevron-down toggle-icon"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="collapse" id="subGoal-@subGoal.SubgoalId">
+                                                            <div class="tree-branch ps-4 mt-2">
+                                                                <div class="details p-2 bg-light rounded">
+                                                                    <small class="text-muted">تفاصيل الهدف الفرعي</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination Controls -->
+            @if (Model.Pagination.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mt-4">
+                        <li class="page-item @(Model.Pagination.HasPreviousPage ? "" : "disabled")">
+                            <a class="page-link"
+                               asp-action="Tree"
+                               asp-route-pageIndex="@(Model.Pagination.CurrentPage - 1)"
+                               asp-route-pageSize="@Model.Pagination.PageSize">
+                                &laquo; السابق
+                            </a>
+                        </li>
+
+                        @for (var i = 1; i <= Model.Pagination.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.Pagination.CurrentPage ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Tree"
+                                   asp-route-pageIndex="@i"
+                                   asp-route-pageSize="@Model.Pagination.PageSize">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.Pagination.HasNextPage ? "" : "disabled")">
+                            <a class="page-link"
+                               asp-action="Tree"
+                               asp-route-pageIndex="@(Model.Pagination.CurrentPage + 1)"
+                               asp-route-pageSize="@Model.Pagination.PageSize">
+                                التالي &raquo;
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        /* Custom CSS for the goals tree */
+        .goals-tree {
+            position: relative;
+            padding-right: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .tree-node {
+            position: relative;
+            padding-right: 30px;
+            margin-bottom: 5px;
+        }
+
+        .tree-branch {
+            position: relative;
+            padding-right: 20px;
+            margin-top: 5px;
+        }
+
+            .tree-branch::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                right: 15px;
+                width: 2px;
+                height: 100%;
+                background: #dee2e6;
+            }
+
+        .tree-node::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: 5px;
+            width: 20px;
+            height: 2px;
+            background: #dee2e6;
+        }
+
+        .node-content {
+            padding: 10px 15px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 5px;
+        }
+
+            .node-content:hover {
+                transform: translateX(-3px);
+                background-color: rgba(0,0,0,0.03);
+            }
+
+        .top-node .node-content {
+            border-right: 3px solid #7e45f2;
+            background-color: rgba(126, 69, 242, 0.08);
+        }
+
+        .deputy-node .node-content {
+            border-right: 3px solid #8448ff;
+            background-color: rgba(132, 72, 255, 0.08);
+        }
+
+        .sub-node .node-content {
+            border-right: 3px solid #20c997;
+            background-color: rgba(32, 201, 151, 0.08);
+        }
+
+        .node-title {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .node-entity {
+            font-size: 0.85em;
+            color: #6c757d;
+            font-weight: normal;
+        }
+
+        .tree-node i {
+            color: inherit;
+        }
+
+        .top-node i.fa-bullseye {
+            color: #052976;
+        }
+
+        .deputy-node i.fa-chevron-down {
+            color: #0dcaf0;
+        }
+
+        .sub-node i.fa-circle-notch {
+            color: #20c997;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        [aria-expanded="true"] .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .collapsing {
+            transition: height 0.3s ease;
+        }
+
+        .maintreeheader {
+            background: linear-gradient(135deg, #b792ff 0%, #7e45f2 100%) !important;
+            display: flex;
+            justify-content: space-between;
+            padding: 17px;
+            border-radius: 3px !important;
+        }
+
+        .details {
+            font-size: 0.85rem;
+            border-left: 2px solid #ddd;
+            padding-left: 10px;
+        }
+
+        /* Pagination Styles */
+        .pagination .page-item.active .page-link {
+            background-color: #7e45f2;
+            border-color: #7e45f2;
+        }
+
+        .pagination .page-link {
+            color: #7e45f2;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
+        }
+
+        .pagination .page-link:hover {
+            color: #5a2bc9;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Page size change handler
+        function changePageSize(select) {
+            const pageSize = select.value;
+            window.location.href = `@Url.Action("Tree")?pageIndex=1&pageSize=${pageSize}`;
+        }
+
+        // Original tree functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Expand/Collapse all functionality
+            document.getElementById('expand-all').addEventListener('click', function() {
+                const collapses = document.querySelectorAll('.collapse');
+                collapses.forEach(collapse => {
+                    bootstrap.Collapse.getOrCreateInstance(collapse).show();
+                });
+            });
+
+            document.getElementById('collapse-all').addEventListener('click', function() {
+                const collapses = document.querySelectorAll('.collapse');
+                collapses.forEach(collapse => {
+                    bootstrap.Collapse.getOrCreateInstance(collapse).hide();
+                });
+            });
+
+            // Initialize all nodes as collapsed
+            const allCollapses = document.querySelectorAll('.tree-node .collapse');
+            allCollapses.forEach(collapse => {
+                bootstrap.Collapse.getOrCreateInstance(collapse, { toggle: false });
+            });
+
+            // Add click event to prevent collapse when clicking on content
+            document.querySelectorAll('.node-content').forEach(content => {
+                content.addEventListener('click', function(e) {
+                    // Prevent collapse when clicking on links or other interactive elements
+                    if (e.target.tagName === 'A' || e.target.closest('a')) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    // Get the target collapse element
+                    const target = this.getAttribute('href');
+                    const collapseElement = document.querySelector(target);
+                    const collapseInstance = bootstrap.Collapse.getInstance(collapseElement);
+
+                    // Toggle the collapse
+                    collapseInstance.toggle();
+
+                    // Update aria-expanded attribute
+                    const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                    this.setAttribute('aria-expanded', !isExpanded);
+                });
+            });
+        });
+    </script>
+}

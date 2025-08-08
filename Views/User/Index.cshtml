@@ -1,0 +1,213 @@
+﻿@model IEnumerable<Performance_Management.ViewModels.UserVMs.UserIndexViewModel>
+
+@{
+    ViewData["Title"] = "المستخدمين";
+}
+
+<div class="card-chart"></div>
+<div class="container">
+    <div class="card p-4">
+        <div class="card-header">
+            <div class="d-flex justify-content-between">
+                <h3 class="mb-4">قائمة المستخدمين</h3>
+                <a asp-action="Create" class="btn btn-border mb-3">
+                    <i class="fa fa-plus"></i> مستخدم جديد
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+            }
+
+            <table class="table table-bordered custom-table table-bordered align-middle datatable">
+                <thead>
+                    <tr>
+                        <th>الاسم الأول</th>
+                        <th>الاسم الأخير</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الدور</th>
+                        <th>المكتب/الإدارة</th>
+                        <th>التحكم</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>@user.UserFirstName</td>
+                            <td>@user.UserLastName</td>
+                            <td>@user.UserEmail</td>
+                            <td>@user.RoleName</td>
+                            <td>@user.OfficeName</td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@user.UserId" class="btn btn-sm btn-border">
+                                    <i class="fa text-primary fa-edit"></i> تعديل
+                                </a>
+                                <!-- Changed: Remove the form and add onclick event -->
+                                <button type="button" class="btn btn-sm btn-border btn-delete"
+                                        onclick="deleteUser(@user.UserId, '@user.UserFirstName @user.UserLastName')">
+                                    <i class="fa text-danger fa-trash"></i> حذف
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check for success message from sessionStorage
+        const successMessage = sessionStorage.getItem('userOperationSuccess');
+        if (successMessage) {
+            // Clear the message
+            sessionStorage.removeItem('userOperationSuccess');
+
+            // Show success toast
+            if (typeof toastr !== 'undefined') {
+                toastr.success(successMessage);
+            } else {
+                // Fallback to SweetAlert if toastr is not available
+                Swal.fire({
+                    icon: 'success',
+                    title: 'نجح العملية',
+                    text: successMessage,
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+            }
+        }
+    });
+
+    // Delete User Function - Fixed to properly show SweetAlert
+    function deleteUser(userId, userName) {
+        // Check if libraries are loaded
+        if (typeof Swal === 'undefined') {
+            console.error('SweetAlert2 is not loaded');
+            if (confirm(`هل أنت متأكد من حذف المستخدم "${userName}"؟`)) {
+                performDelete(userId);
+            }
+            return;
+        }
+
+        Swal.fire({
+            title: 'تأكيد الحذف',
+            text: `هل أنت متأكد من حذف المستخدم "${userName}"؟`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'نعم، احذف',
+            cancelButtonText: 'إلغاء',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                performDelete(userId);
+            }
+        });
+    }
+
+    function performDelete(userId) {
+        // Show loading
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'جاري الحذف...',
+                text: 'يرجى الانتظار',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                allowEnterKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+
+        // Create form and submit
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '@Url.Action("Delete", "User")/' + userId;
+
+        // Add anti-forgery token
+        const token = document.createElement('input');
+        token.type = 'hidden';
+        token.name = '__RequestVerificationToken';
+        token.value = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        form.appendChild(token);
+
+        document.body.appendChild(form);
+
+        // Submit form with fetch for better error handling
+        const formData = new FormData(form);
+        fetch(form.action, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.text();
+            }
+            throw new Error('Network response was not ok');
+        })
+        .then(html => {
+            // Check if deletion was successful by looking for success message in response
+            if (html.includes('تم حذف المستخدم بنجاح') || html.includes('SuccessMessage')) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                }
+                if (typeof toastr !== 'undefined') {
+                    toastr.success('تم حذف المستخدم بنجاح');
+                }
+                // Reload page after short delay
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else if (html.includes('لا يمكنك حذف حسابك الخاص') || html.includes('ErrorMessage')) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                }
+                if (typeof toastr !== 'undefined') {
+                    toastr.error('لا يمكنك حذف حسابك الخاص');
+                }
+            } else {
+                // Unknown response, assume success and reload
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                }
+                if (typeof toastr !== 'undefined') {
+                    toastr.success('تم حذف المستخدم بنجاح');
+                }
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+
+            // Clean up the form
+            document.body.removeChild(form);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+            }
+            if (typeof toastr !== 'undefined') {
+                toastr.error('حدث خطأ أثناء حذف المستخدم');
+            }
+
+            // Clean up the form
+            if (document.body.contains(form)) {
+                document.body.removeChild(form);
+            }
+        });
+    }
+</script>

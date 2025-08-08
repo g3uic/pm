@@ -1,0 +1,262 @@
+﻿@model Performance_Management.ViewModels.DashboardVMs.DeputyViewModel
+@{
+    ViewData["Title"] = "Deputy Dashboard";
+    Layout = "_Layout"; // Assuming you have a shared layout
+}
+
+<!-- Alert for unlinked goals (if needed) -->
+@* <div class="alert alert-danger fw-bold text-right">
+    <i class="fas fa-exclamation-triangle"></i> يوجد هدف لم يتم ربطه بهدف استراتيجي للوكالة
+</div> *@
+
+<div class="card-chart">الإدارة العامة للتعليم</div>
+
+@if (Model.DbOffice != null)
+{
+    <div class="row text-center mb-4">
+        <div class="col-md-6">
+            <div class="bg-white p-3 rounded mission">
+                <strong>الرؤية</strong>
+                <p>@(Model.DbOffice.DeptoffVisionStatement ?? "غير محدده")</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="bg-white p-3 rounded mission">
+                <strong>الرسالة</strong>
+                <p>@(Model.DbOffice.DeptoffMissionStatement ?? "غير محدده")</p>
+            </div>
+        </div>
+    </div>
+}
+
+<h4 class="mb-3">الأهداف الاستراتيجية للإدارة العامة</h4>
+<div class="row mb-5">
+    @foreach (var goal in Model.Summary.Take(5))
+    {
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="position-relative mb-2">
+                        <div class="progress-circle mx-auto" style="width: 150px; height: 150px;">
+                            <div id="chart-top-@(Model.Summary.IndexOf(goal))" class="mb-2" style="height: 200px;"></div>
+                        </div>
+                    </div>
+                    <p class="mb-1 small text-muted">عدد المؤشرات: @goal.Total</p>
+                    <p class="fw-bold">@(goal.Title.Length > 50 ? goal.Title.Substring(0, 50) + "..." : goal.Title)</p>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center" style="height: 280px; border: none;">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center p-2">
+                @{
+                    var averagePercentage = Model.Summary.Any() ? (int)Model.Summary.Average(g => g.Percentage) : 0;
+                }
+                <h4 class="mb-2">@averagePercentage%</h4>
+                <span style="background: #cea2ef !important; padding: 10px;" class="badge">الأداء الكلي للإدارة العامة للتعليم</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">نسبة إنجاز وكالات الإدارة العامة</h4>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card row p-4">
+            @foreach (var office in Model.DepartmentStats)
+            {
+                <div class="row mb-3">
+                    <div class="col-md-11">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>@office.Name</span>
+                            <span>@office.Percentage%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar @(office.Percentage >= 80 ? "bg-success" : (office.Percentage >= 60 ? "bg-warning" : "bg-danger"))"
+                                 role="progressbar"
+                                 style="width: @office.Percentage%;"
+                                 aria-valuenow="@office.Percentage"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1 mt-3">
+                        <a href="@Url.Action("Deputy", "Dashboard", new { DEPTOFF_ID = office.Id })" class="text-decoration-none" title="عرض لوحة الوكالة">
+                            <i class="fas fa-arrow-left arrolink"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h5 class="mb-3">نسبة مساهمه كل وكالة من إجمالي الانجازات الحالية</h5>
+            <div id="deputyDonutChart"></div>
+
+            <div id="deputyLegend" class="row mt-3">
+                @foreach (var dept in Model.DepartmentStats)
+                {
+                    <div class="col-md-12 mb-1">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-circle me-2" style="color: @GenerateColorFromName(dept.Name)"></i>
+                            <span class="flex-grow-1">@dept.Name</span>
+                            @{
+                                var total = Model.DepartmentStats.Sum(d => d.Percentage);
+                                var percentage = total > 0 ? Math.Round((dept.Percentage / (double)total) * 100, 1) : 0;
+                            }
+                            <span class="ms-auto">@percentage%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @foreach (var goal in Model.Summary.Take(5))
+            {
+                    var index = Model.Summary.IndexOf(goal);
+                    <text>
+                    const optionsTop@(index) = {
+                        chart: {
+                            type: 'donut',
+                            height: 200,
+                        },
+                        series: [@goal.Percentage, @(100 - goal.Percentage)],
+                        labels: ['منجز', 'متبقي'],
+                        colors: [
+                            @(goal.Percentage >= 80 ? "'#4CAF50'" : (goal.Percentage >= 60 ? "'#f4d434'" : "'#C02E2E'")),
+                            '#e9ecef'
+                        ],
+                        plotOptions: {
+                            pie: {
+                                startAngle: -90,
+                                endAngle: 90,
+                                offsetY: 10,
+                                donut: {
+                                    size: '75%',
+                                    labels: {
+                                        show: true,
+                                        name: {
+                                            show: false
+                                        },
+                                        value: {
+                                            show: true,
+                                            fontSize: '18px',
+                                            fontWeight: 600,
+                                            formatter: function (val) {
+                                                return val + '%';
+                                            }
+                                        },
+                                        total: {
+                                            show: true,
+                                            label: 'منجز',
+                                            formatter: function () {
+                                                return "@goal.Percentage%";
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        dataLabels: {
+                            enabled: false
+                        },
+                        legend: {
+                            show: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    };
+
+                    const chartTop@(index) = new ApexCharts(document.querySelector("#chart-top-@index"), optionsTop@(index));
+                    chartTop@(index).render();
+                    </text>
+            }
+
+            // Deputy Donut Chart
+            @{
+                    var deputyLabels = Model.DepartmentStats.Select(d => d.Name).ToList();
+                    var deputyValues = new List<double>();
+                    var totalPercentage = Model.DepartmentStats.Sum(d => d.Percentage);
+                    foreach (var dept in Model.DepartmentStats)
+                    {
+                            var value = totalPercentage > 0 ? Math.Round((dept.Percentage / (double)totalPercentage) * 100, 1) : 0;
+                            deputyValues.Add(value);
+                    }
+            }
+
+            const deputyLabels = @Html.Raw(Json.Serialize(deputyLabels));
+            const deputyValues = @Html.Raw(Json.Serialize(deputyValues));
+            const deputyColors = deputyLabels.map(name => {
+                return '#' + md5(name).substring(0, 6);
+            });
+
+            const deputyChartOptions = {
+                chart: {
+                    type: 'donut',
+                    height: 300
+                },
+                series: deputyValues,
+                labels: deputyLabels,
+                colors: deputyColors,
+                dataLabels: {
+                    enabled: true,
+                    formatter: function (val) {
+                        return val.toFixed(1) + '%';
+                    }
+                },
+                legend: {
+                    show: false
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '75%',
+                            labels: {
+                                show: true,
+                                name: {
+                                    show: true
+                                },
+                                value: {
+                                    show: true,
+                                    formatter: function (val) {
+                                        return val + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            new ApexCharts(document.querySelector("#deputyDonutChart"), deputyChartOptions).render();
+        });
+
+        // Simple MD5 function for color generation (replace with a proper implementation if needed)
+        function md5(input) {
+            return CryptoJS.MD5(input).toString();
+        }
+    </script>
+}
+
+@functions {
+    // Helper function to generate color from name
+    public string GenerateColorFromName(string name)
+    {
+        using (var md5 = System.Security.Cryptography.MD5.Create())
+        {
+            var hash = md5.ComputeHash(System.Text.Encoding.UTF8.GetBytes(name));
+            return "#" + BitConverter.ToString(hash).Replace("-", "").Substring(0, 6);
+        }
+    }
+}

@@ -1,0 +1,25 @@
+﻿<div class="modal fade" id="confirmationDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modeldelete rounded-4 confirmationDeleteModal overflow-hidden">
+            <div class="position-relative bg-white px-4 pt-2 pb-3 text-center">
+                <div class="d-flex justify-content-between mb-4">
+                    <div class="m-3" style="font-size:2rem;">
+                        <i class="fa fa-exclamation-circle text-danger"></i>
+                    </div>
+                    <button type="button" class="btn-close end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <h5 class="mb-2 fw-bold" id="deleteModalTitle">هل أنت متأكد أنك تريد حذف هذا العنصر؟</h5>
+
+                <p class="text-muted small mb-4" id="deleteModalDescription">
+                    سيتم حذف العنصر بشكل نهائي, ولا يمكن التراجع عن هذا الإجراء. <br>تأكد من أنك تريد الاستمرار.
+                </p>
+
+                <div class="d-grid gap-2">
+                    <button class="btn btn-light border fw-bold" data-bs-dismiss="modal">لا, احتفظ به</button>
+                    <button class="btn btn-light border fw-bold" id="confirmDeleteButton">نعم، احذفه على أي حال</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

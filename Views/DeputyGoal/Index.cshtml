@@ -1,0 +1,213 @@
+﻿@model Performance_Management.ViewModels.DeputyGoalVMs.DeputyGoalIndexViewModel
+@{
+    ViewData["Title"] = "أهداف النائب";
+}
+
+<div class="card-chart"></div>
+<div class="container">
+    <div class="card p-4">
+        <div class="card-header d-flex justify-content-between">
+            <h3>قائمة الاهداف الاستراتيجية للوكالة</h3>
+            <a asp-action="Create" class="btn btn-border">
+                <i class="fa fa-plus"></i> هدف جديد
+            </a>
+        </div>
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+            }
+
+           
+
+            <table class="table table-bordered custom-table">
+                <thead>
+                    <tr>
+                        <th>الرقم</th>
+                        <th>العنوان</th>
+                        <th>تاريخ الاستحقاق</th>
+                        <th>هدف الإداره العامة</th>
+                        <th>التحكم</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var goal in Model.DeputyGoals)
+                    {
+                        <tr>
+                            <td>@goal.DeputygoalNumber</td>
+                            <td>@goal.DeputygoalTitle</td>
+                            <td>@(goal.DeputygoalDueDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                            <td>@(goal.Topgoal?.TopgoalTitle ?? "-")</td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@goal.DeputygoalId" class="btn btn-sm btn-border">
+                                    <i class="fa fa-edit text-primary"></i> تعديل
+                                </a>
+                                <button type="button" class="btn btn-sm btn-border btn-delete-custom"
+                                        data-goal-id="@goal.DeputygoalId"
+                                        data-goal-title="@goal.DeputygoalTitle">
+                                    <i class="fa fa-trash text-danger"></i> حذف
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <!-- Page Info -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    عرض @((Model.DeputyGoals.PageIndex - 1) * Model.DeputyGoals.PageSize + 1) إلى
+                    @(Math.Min(Model.DeputyGoals.PageIndex * Model.DeputyGoals.PageSize, Model.DeputyGoals.TotalItems))
+                    من أصل @Model.DeputyGoals.TotalItems عنصر
+                </div>
+                <div>
+                    الصفحة @Model.DeputyGoals.PageIndex من @Model.DeputyGoals.TotalPages
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            @if (Model.DeputyGoals.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <!-- Previous button -->
+                        <li class="page-item @(!Model.DeputyGoals.HasPreviousPage ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(Model.DeputyGoals.PageIndex - 1)"
+                               aria-label="السابق">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+
+                        <!-- Page numbers -->
+                        @{
+                            var startPage = Math.Max(1, Model.DeputyGoals.PageIndex - 2);
+                            var endPage = Math.Min(Model.DeputyGoals.TotalPages, Model.DeputyGoals.PageIndex + 2);
+                        }
+
+                        @if (startPage > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-action="Index" asp-route-page="1">1</a>
+                            </li>
+                            @if (startPage > 2)
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            }
+                        }
+
+                        @for (int i = startPage; i <= endPage; i++)
+                        {
+                            <li class="page-item @(i == Model.DeputyGoals.PageIndex ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@i">@i</a>
+                            </li>
+                        }
+
+                        @if (endPage < Model.DeputyGoals.TotalPages)
+                        {
+                            @if (endPage < Model.DeputyGoals.TotalPages - 1)
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            }
+                            <li class="page-item">
+                                <a class="page-link" asp-action="Index" asp-route-page="@Model.DeputyGoals.TotalPages">@Model.DeputyGoals.TotalPages</a>
+                            </li>
+                        }
+
+                        <!-- Next button -->
+                        <li class="page-item @(!Model.DeputyGoals.HasNextPage ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(Model.DeputyGoals.PageIndex + 1)"
+                               aria-label="التالي">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Remove any existing global delete handlers
+            $(document).off('click', '.btn-delete');
+
+            $('.btn-delete-custom').on('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+
+                // Close any existing modals
+                $('.modal').modal('hide');
+
+                const goalId = $(this).data('goal-id');
+                const goalTitle = $(this).data('goal-title');
+
+                Swal.fire({
+                    title: 'هل أنت متأكد؟',
+                    text: `سيتم حذف "${goalTitle}" نهائياً`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'نعم، احذف',
+                    cancelButtonText: 'إلغاء',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Submit form via AJAX
+                        $.ajax({
+                            url: '@Url.Action("Delete", "DeputyGoal")',
+                            type: 'POST',
+                            data: {
+                                id: goalId,
+                                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                            },
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire({
+                                        title: 'تم الحذف!',
+                                        text: response.message,
+                                        icon: 'success',
+                                        confirmButtonText: 'موافق'
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        title: 'خطأ!',
+                                        text: response.message,
+                                        icon: 'error',
+                                        confirmButtonText: 'موافق'
+                                    });
+                                }
+                            },
+                            error: function() {
+                                Swal.fire({
+                                    title: 'خطأ!',
+                                    text: 'حدث خطأ أثناء محاولة الحذف',
+                                    icon: 'error',
+                                    confirmButtonText: 'موافق'
+                                });
+                            }
+                        });
+                    }
+                });
+
+                return false;
+            });
+        });
+    </script>
+}
+
+<!-- Add anti-forgery token for AJAX requests -->
+@Html.AntiForgeryToken()
